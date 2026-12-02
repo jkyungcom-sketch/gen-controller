@@ -91,8 +91,8 @@ jobs:
         run: |
           set -e
           npm init -y >/dev/null
-          npm i --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
-          npm i --no-audit --no-fund @capacitor-community/bluetooth-le @capacitor/preferences @capacitor/local-notifications
+          npm i --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm i --no-audit --no-fund @capacitor-community/bluetooth-le@7 @capacitor/preferences@7 @capacitor/local-notifications@7
 
       - name: Prepare web assets (inject BLE adapter)
         run: |
