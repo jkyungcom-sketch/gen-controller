@@ -78,10 +78,12 @@
       .status-badge {
         display: flex;
         align-items: center;
-        gap: 8px;
-        font-size: 0.92rem;
+        justify-content: center;
+        gap: 7px;
+        height: 38px;
+        font-size: 0.88rem;
         font-weight: 800;
-        padding: 9px 16px;
+        padding: 0 14px;
         border-radius: 999px;
         background: linear-gradient(135deg, #1d4ed8, #2563eb 55%, #0ea5e9);
         color: #fff;
@@ -90,6 +92,7 @@
         cursor: pointer;
         transition: transform 0.15s, box-shadow 0.25s, background 0.25s;
         white-space: nowrap;
+        flex-shrink: 0;
       }
       .status-badge:active {
         transform: scale(0.96);
@@ -128,19 +131,22 @@
         50% { opacity: 0.3; }
       }
       .btn-settings-top {
-        background: linear-gradient(180deg, var(--panel2), var(--panel));
-        color: var(--txt);
-        border: 1px solid var(--line2);
-        padding: 9px 15px;
+        background: rgba(16, 224, 160, 0.1);
+        color: var(--emerald);
+        border: 1px solid rgba(16, 224, 160, 0.55);
+        height: 38px;
+        padding: 0 14px;
         border-radius: 999px;
         font-size: 0.88rem;
         font-weight: 800;
         cursor: pointer;
         display: flex;
         align-items: center;
-        gap: 5px;
-        transition: transform 0.15s, border-color 0.2s;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        justify-content: center;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+        box-shadow: 0 0 16px rgba(16, 224, 160, 0.28);
       }
       .btn-settings-top:active {
         transform: scale(0.96);
@@ -152,6 +158,280 @@
         border-color: var(--line);
         cursor: not-allowed;
         transform: none;
+      }
+      .btn-weather-top {
+        background: rgba(16, 224, 160, 0.1);
+        color: var(--emerald);
+        border: 1px solid rgba(16, 224, 160, 0.55);
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 999px;
+        font-size: 0.88rem;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+        box-shadow: 0 0 16px rgba(16, 224, 160, 0.28);
+      }
+      .btn-weather-top:active {
+        transform: scale(0.96);
+        border-color: var(--cyan);
+      }
+      .weather-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px 16px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+      .weather-card {
+        width: 100%;
+        max-width: 400px;
+        background: linear-gradient(160deg, #132035, #0b1322);
+        border: 1px solid rgba(56, 189, 248, 0.32);
+        border-radius: 20px;
+        padding: 20px 18px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .weather-loc-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .weather-loc-name {
+        font-size: 1.08rem;
+        font-weight: 800;
+        color: #f8fafc;
+      }
+      .weather-loc-badge {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #7dd3fc;
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.32);
+        padding: 3px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .weather-main-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 8px 0 4px;
+      }
+      .weather-big-icon {
+        font-size: 3.6rem;
+        line-height: 1;
+      }
+      .weather-temp-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .weather-temp-val {
+        font-size: 2.8rem;
+        font-weight: 900;
+        color: #f8fafc;
+        line-height: 1.05;
+        letter-spacing: -1px;
+      }
+      .weather-desc-val {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #7dd3fc;
+        margin-top: 4px;
+      }
+      .weather-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+      .weather-stat {
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 13px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .weather-stat-lbl {
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: #94a3b8;
+      }
+      .weather-stat-val {
+        font-size: 1.02rem;
+        font-weight: 800;
+        color: #f1f5f9;
+      }
+      .weather-tip {
+        display: none;
+        background: rgba(251, 191, 36, 0.12);
+        border: 1px solid rgba(251, 191, 36, 0.42);
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #fde68a;
+        line-height: 1.45;
+      }
+      .weather-tomorrow-card {
+        width: 100%;
+        max-width: 400px;
+        background: linear-gradient(160deg, #101b2e, #0a111f);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 16px;
+        padding: 13px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      }
+      .weather-tmr-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .weather-tmr-tag {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: #7dd3fc;
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        padding: 4px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .weather-tmr-icon {
+        font-size: 1.7rem;
+        line-height: 1;
+      }
+      .weather-tmr-desc {
+        font-size: 0.96rem;
+        font-weight: 800;
+        color: #f1f5f9;
+      }
+      .weather-tmr-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+      }
+      .weather-tmr-temp {
+        font-size: 1.02rem;
+        font-weight: 900;
+        color: #f8fafc;
+      }
+      .weather-tmr-rain {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #94a3b8;
+      }
+      .weather-btn-row {
+        width: 100%;
+        max-width: 400px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .weather-act-btn {
+        padding: 13px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        background: linear-gradient(180deg, #1e293b, #0f172a);
+        color: #f8fafc;
+        font-size: 0.96rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .weather-act-btn:active {
+        transform: scale(0.97);
+      }
+      .weather-act-btn.primary {
+        background: linear-gradient(135deg, #0284c7, #0ea5e9);
+        border-color: rgba(125, 211, 252, 0.65);
+        color: #fff;
+      }
+      /* ===== 기본모드 / 고급모드 표시 제어 ===== */
+      body.mode-basic #manualBellRow,
+      body.mode-basic #manualStartRow .slider-inline-row,
+      body.mode-basic #reserveBlock,
+      body.mode-basic #schedStartBlock,
+      body.mode-basic #cardBattCond,
+      body.mode-basic #cardFuel,
+      body.mode-basic #cardDrive,
+      body.mode-basic #setBoxNoAc,
+      body.mode-basic #setBoxOilMax,
+      body.mode-basic #setBoxTank,
+      body.mode-basic #setBoxFuelRate,
+      body.mode-basic #setBoxRunHistory {
+        display: none !important;
+      }
+      .uimode-opt-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 8px 0 4px;
+      }
+      .uimode-opt {
+        width: 100%;
+        text-align: left;
+        padding: 13px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        background: rgba(15, 23, 42, 0.72);
+        color: #e2e8f0;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      }
+      .uimode-opt.selected {
+        border-color: rgba(16, 224, 160, 0.75);
+        background: rgba(16, 224, 160, 0.12);
+        box-shadow: 0 0 14px rgba(16, 224, 160, 0.22);
+      }
+      .uimode-opt-title {
+        font-size: 1.02rem;
+        font-weight: 800;
+        color: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .uimode-opt.selected .uimode-opt-title {
+        color: var(--emerald);
+      }
+      .uimode-opt-desc {
+        font-size: 0.82rem;
+        color: #94a3b8;
+        margin-top: 4px;
+        line-height: 1.4;
+      }
+      .uimode-warn {
+        display: none;
+        margin-top: 8px;
+        padding: 10px 12px;
+        border-radius: 11px;
+        background: rgba(251, 191, 36, 0.12);
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        color: #fde68a;
+        font-size: 0.83rem;
+        font-weight: 700;
+        line-height: 1.45;
+        text-align: left;
       }
 
       /* ---------- Dashboard / Condition cards ---------- */
@@ -1574,8 +1854,34 @@
       .dial-range { flex-wrap: nowrap; justify-content: space-between; margin-top: 6px; }
       .oil-card { margin-bottom: 8px; }
       .main-area .oil-card { margin-bottom: 0; }
-      #settingsModal .modal-card { padding: 16px 15px; gap: 10px; }
-      #settingsModal .modal-body-center { gap: 8px; }
+      #settingsModal {
+        padding: 0;
+        overflow: hidden;
+        justify-content: flex-start;
+      }
+      #settingsModal .modal-card {
+        max-width: 440px;
+        height: 100%;
+        min-height: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+        gap: 12px;
+        justify-content: flex-start;
+        overflow: hidden;
+      }
+      #settingsModal .modal-title { flex-shrink: 0; }
+      #settingsModal .modal-body-center {
+        flex: 1;
+        min-height: 0;
+        justify-content: flex-start;
+        gap: 8px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 12px;
+      }
       #settingsModal .modal-slider-box { padding: 10px 14px; gap: 6px; border-radius: 14px; }
       #settingsModal .modal-slider-val { font-size: 1.32rem; }
       .modal-title-row {
@@ -2132,11 +2438,22 @@
       </button>
 
       <button
+        id="btnWeatherTop"
+        type="button"
+        class="btn-weather-top"
+        onclick="openWeatherModal()"
+        aria-label="현재 위치 날씨 음성 안내"
+      >
+        <span id="weatherTopIcon">🌤️</span>
+        <span>날씨</span>
+      </button>
+
+      <button
         id="btnSettings"
         class="btn-settings-top"
         onclick="openSettingsModal()"
       >
-        ⚙️ 설정
+        설정
       </button>
     </div>
 
@@ -2255,7 +2572,7 @@
               min="0"
               max="15"
               step="0.1"
-              value="8.0"
+              value="10.0"
               tabindex="-1"
             />
           </div>
@@ -2265,7 +2582,7 @@
             onclick="triggerPreheat()"
             disabled
           >
-            <span id="preheatBtnText">예열 8초</span>
+            <span id="preheatBtnText">예열 10초</span>
           </button>
         </div>
 
@@ -2279,7 +2596,7 @@
               min="0"
               max="4"
               step="0.1"
-              value="0.9"
+              value="1.2"
               tabindex="-1"
             />
           </div>
@@ -2289,7 +2606,7 @@
             onclick="triggerStart()"
             disabled
           >
-            <span id="startBtnText">시동 0.9초</span>
+            <span id="startBtnText">시동 1.2초</span>
           </button>
         </div>
       </div>
@@ -2649,14 +2966,28 @@
     <!-- [전체화면 팝업 2] 설정 모달 (예열시간 / 시동시간 / 다른 발전기 선택) -->
     <div id="settingsModal" class="modal-backdrop">
       <div class="modal-card">
-        <div class="modal-title">발전기 설정</div>
+        <div class="modal-title" style="display: flex; align-items: center; justify-content: space-between; text-align: left;">
+          <span>발전기 설정</span>
+          <button type="button" onclick="closeSettingsModal()" style="padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.45); background: #334155; color: #f8fafc; font-size: 0.95rem; font-weight: 800; cursor: pointer;">
+            ✕ 닫기
+          </button>
+        </div>
 
         <div class="modal-body-center">
+          <!-- 0. 모드 선택 (기본모드 / 고급모드) -->
+          <div id="setBoxUiMode" class="settings-menu-row" onclick="openUiModeModal()">
+            <span class="settings-menu-title">모드 선택</span>
+            <div class="settings-menu-right">
+              <span id="setUiModeVal" class="settings-menu-val">기본모드</span>
+              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openUiModeModal()">설정</button>
+            </div>
+          </div>
+
           <!-- 1. 예열시간 -->
           <div id="setBoxPreheat" class="settings-menu-row" onclick="openSettingItemModal('preheat')">
             <span class="settings-menu-title">예열 시간</span>
             <div class="settings-menu-right">
-              <span id="setPreheatVal" class="settings-menu-val">8초</span>
+              <span id="setPreheatVal" class="settings-menu-val">10초</span>
               <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openSettingItemModal('preheat')">설정</button>
             </div>
           </div>
@@ -2665,7 +2996,7 @@
           <div id="setBoxStart" class="settings-menu-row" onclick="openSettingItemModal('start')">
             <span class="settings-menu-title">시동 시간</span>
             <div class="settings-menu-right">
-              <span id="setStartVal" class="settings-menu-val">0.9초</span>
+              <span id="setStartVal" class="settings-menu-val">1.2초</span>
               <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openSettingItemModal('start')">설정</button>
             </div>
           </div>
@@ -2724,6 +3055,15 @@
             </div>
           </div>
 
+          <!-- 7-1. 사용 설명서 (깃허브 모바일 웹툰형 설명서) -->
+          <div id="setBoxManual" class="settings-menu-row" onclick="openUserManual()">
+            <span class="settings-menu-title">사용 설명서</span>
+            <div class="settings-menu-right">
+              <span id="setManualVal" class="settings-menu-val">v1.03</span>
+              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openUserManual()">보기</button>
+            </div>
+          </div>
+
           <!-- 8. 장비 변경 (다른 발전기 선택) -->
           <div id="setBoxChangeGen" class="settings-menu-row" onclick="openChangeGenModal()">
             <span class="settings-menu-title">장비 변경</span>
@@ -2732,13 +3072,8 @@
               <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openChangeGenModal()">설정</button>
             </div>
           </div>
-        </div>
 
-        <div style="display: flex; flex-direction: column; gap: 12px">
-          <!-- 닫기 -->
-          <button type="button" class="btn-modal-cancel" style="width: 100%" onclick="closeSettingsModal()">
-            닫기
-          </button>
+          <div id="settingsVersionFooter" style="text-align: center; font-size: 0.78rem; color: #64748b; padding: 6px 0 2px; letter-spacing: 0.02em;">App v1</div>
         </div>
       </div>
     </div>
@@ -2877,15 +3212,17 @@
     <!-- [팝업 0-0H] 운행 기록 전체 팝업 (스마트폰 localStorage 전용) -->
     <div id="runHistoryModal" class="modal-backdrop">
       <div class="modal-card" style="gap: 12px">
-        <div class="modal-title">운행 기록</div>
+        <div class="modal-title" style="display: flex; align-items: center; justify-content: space-between; text-align: left;">
+          <span>운행 기록</span>
+          <button type="button" onclick="closeRunHistoryModal()" style="padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.45); background: #334155; color: #f8fafc; font-size: 0.95rem; font-weight: 800; cursor: pointer;">
+            ✕ 닫기
+          </button>
+        </div>
         <div id="runHistorySummary" class="run-hist-summary">총 기록 0건 · 합계 0분</div>
         <div id="runHistoryList" class="run-hist-list"></div>
         <div style="display: flex; flex-direction: column; gap: 10px; width: 100%">
           <button type="button" id="btnRunHistoryReset" class="btn-hist-reset" onclick="openRunHistoryResetModal()">
             기록 초기화
-          </button>
-          <button type="button" class="btn-modal-cancel" style="width: 100%" onclick="closeRunHistoryModal()">
-            닫기
           </button>
         </div>
       </div>
@@ -2959,6 +3296,121 @@
           <button type="button" class="btn-modal-confirm" style="width: 100%" onclick="confirmSchedFailModal()">
             확인
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- [팝업 0-0G] 예약 시동 자동 정지 완료 알림 (ESP done_<runSec>,<agoSec> 수신 / [확인] 시 CMD_DONE_ACK 전송) -->
+    <div id="schedDoneModal" class="pin-backdrop">
+      <div class="pin-box" style="border-color: #22c55e; text-align: center">
+        <div class="modal-title" style="color: #4ade80; font-size: 1.2rem; padding-bottom: 10px">
+          ✅ 자동 예약 운전 완료
+        </div>
+        <div id="schedDoneMsg" style="font-size: 1.02rem; font-weight: 800; line-height: 1.65; color: #f8fafc; word-break: keep-all; margin: 6px 0 4px">
+          자동운전을 성공적으로 실시했습니다.<br />자세한 기록은 설정창에서 운행기록을 확인하세요.
+        </div>
+        <div class="pin-btn-row">
+          <button type="button" class="btn-modal-confirm" style="width: 100%" onclick="confirmSchedDoneModal()">
+            확인
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- [팝업 0-0H] 인앱 사용 설명서 뷰어 (닫기 시 설정창으로 즉시 복귀, BLE 연결 유지) -->
+    <div id="userManualModal" class="pin-backdrop" style="z-index: 9999; padding: 0; align-items: stretch; justify-content: stretch;">
+      <div style="width: 100%; height: 100%; display: flex; flex-direction: column; background: #0f172a;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #1e293b; border-bottom: 1px solid rgba(148,163,184,0.25); flex-shrink: 0;">
+          <span style="font-size: 1.05rem; font-weight: 800; color: #f8fafc;">📖 사용 설명서</span>
+          <button type="button" onclick="closeUserManualModal()" style="padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.45); background: #334155; color: #f8fafc; font-size: 0.95rem; font-weight: 800; cursor: pointer;">
+            ✕ 닫기
+          </button>
+        </div>
+        <iframe id="userManualFrame" title="사용 설명서" style="flex: 1; width: 100%; border: 0; background: #0f172a;"></iframe>
+      </div>
+    </div>
+
+    <!-- [팝업 0-0I] 현재 위치 날씨 + 자동 음성 안내 (BLE 연결 유지) -->
+    <div id="weatherModal" class="pin-backdrop" style="z-index: 9999; padding: 0; align-items: stretch; justify-content: stretch;">
+      <div style="width: 100%; height: 100%; display: flex; flex-direction: column; background: #070d18;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #142033; border-bottom: 1px solid rgba(56,189,248,0.28); flex-shrink: 0;">
+          <span style="font-size: 1.05rem; font-weight: 800; color: #f8fafc;">🌤️ 현재 위치 날씨</span>
+          <button type="button" onclick="closeWeatherModal()" style="padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.45); background: #334155; color: #f8fafc; font-size: 0.95rem; font-weight: 800; cursor: pointer;">
+            ✕ 닫기
+          </button>
+        </div>
+        <div class="weather-body">
+          <div id="weatherStatusMsg" style="font-size: 0.96rem; font-weight: 800; color: #cbd5e1; text-align: center; min-height: 22px; white-space: pre-wrap;">
+            현재 위치의 날씨를 불러오는 중...
+          </div>
+          <div class="weather-card">
+            <div class="weather-loc-row">
+              <div id="weatherLocation" class="weather-loc-name">위치 확인 중...</div>
+              <span id="weatherLocSource" class="weather-loc-badge">확인 중</span>
+            </div>
+            <div class="weather-main-box">
+              <div id="weatherBigIcon" class="weather-big-icon">🌤️</div>
+              <div class="weather-temp-wrap">
+                <div id="weatherTemp" class="weather-temp-val">--°C</div>
+                <div id="weatherDesc" class="weather-desc-val">불러오는 중</div>
+              </div>
+            </div>
+            <div class="weather-grid">
+              <div class="weather-stat">
+                <span class="weather-stat-lbl">체감 온도</span>
+                <span id="weatherFeels" class="weather-stat-val">--°C</span>
+              </div>
+              <div class="weather-stat">
+                <span class="weather-stat-lbl">오늘 최저 / 최고</span>
+                <span id="weatherMinMax" class="weather-stat-val">--° / --°</span>
+              </div>
+              <div class="weather-stat">
+                <span class="weather-stat-lbl">강수 확률</span>
+                <span id="weatherRain" class="weather-stat-val">--%</span>
+              </div>
+              <div class="weather-stat">
+                <span class="weather-stat-lbl">바람 · 습도</span>
+                <span id="weatherWind" class="weather-stat-val">-- m/s · --%</span>
+              </div>
+            </div>
+            <div id="weatherTipBox" class="weather-tip"></div>
+          </div>
+          <div class="weather-tomorrow-card">
+            <div class="weather-tmr-left">
+              <span class="weather-tmr-tag">내일</span>
+              <span id="weatherTmrIcon" class="weather-tmr-icon">🌤️</span>
+              <span id="weatherTmrDesc" class="weather-tmr-desc">불러오는 중</span>
+            </div>
+            <div class="weather-tmr-right">
+              <div id="weatherTmrMinMax" class="weather-tmr-temp">--° / --°</div>
+              <div id="weatherTmrRain" class="weather-tmr-rain">강수 --%</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- [팝업 0-0J] 화면 모드 선택 (기본모드 / 고급모드) -->
+    <div id="uiModeModal" class="pin-backdrop" style="z-index: 9999;">
+      <div class="pin-box" style="max-width: 360px;">
+        <div class="modal-title" style="font-size: 1.15rem; padding-bottom: 8px;">🎛️ 화면 모드 선택</div>
+        <div class="uimode-opt-list">
+          <button type="button" id="optUiModeBasic" class="uimode-opt" onclick="selectUiModeDraft('basic')">
+            <div class="uimode-opt-title"><span>기본모드 (권장)</span><span id="optUiModeBasicChk"></span></div>
+            <div class="uimode-opt-desc">자동시동 · 예열 · 시동 · 정지 등 핵심 기능만 간편하게 사용합니다.</div>
+          </button>
+          <button type="button" id="optUiModePro" class="uimode-opt" onclick="selectUiModeDraft('pro')">
+            <div class="uimode-opt-title"><span>고급모드</span><span id="optUiModeProChk"></span></div>
+            <div class="uimode-opt-desc">시동 예약 · 자동 꺼짐 · 오일/연료 관리 · 운행 기록까지 전체 기능을 사용합니다.</div>
+          </button>
+        </div>
+        <div id="uiModeWarnBox" class="uimode-warn">
+          ⚠️ 기본모드로 전환하고 [확인]을 누르면 설정된 자동시동 예약 및 자동 꺼짐이 모두 취소됩니다.
+        </div>
+        <div class="pin-btn-row" style="margin-top: 14px;">
+          <button type="button" class="btn-modal-cancel" onclick="closeUiModeModal()">취소</button>
+          <button type="button" class="btn-modal-confirm" onclick="confirmUiModeModal()">확인</button>
         </div>
       </div>
     </div>
@@ -3150,17 +3602,19 @@
       let everConnected = false;   // 한 번이라도 연결된 적 있는지 (끊김 배너 표시용)
       let toastTimer = null;
       let stopRetryTimer = null;   // 엔진 정지 재전송 타이머
+      const APP_VERSION = "v1";
+      let curEspFwVersion = "";
       let packetCsSeen = false;    // 체크섬 붙은 패킷을 한 번이라도 받으면 이후엔 체크섬 필수(엄격 모드)
       let rxLineBuf = "";          // BLE 조각 패킷(MTU 분할) 줄 단위 재조립 버퍼
 
-      // 기본 설정값: 예열 8초(1~15초), 시동 0.9초(0.5~4.0초) - 범위 밖 값은 자동으로 최소/최대값으로 맞춤
+      // 기본 설정값: 예열 10초(1~15초), 시동 1.2초(0.5~4.0초) - 범위 밖 값은 자동으로 최소/최대값으로 맞춤
       let rawSavedPreheat = parseFloat(localStorage.getItem(STORAGE_KEY_PREHEAT));
       let rawSavedStart = parseFloat(localStorage.getItem(STORAGE_KEY_START));
       let savedPreheatSec = isNaN(rawSavedPreheat)
-        ? 8.0
+        ? 10.0
         : Math.max(1.0, Math.min(15.0, rawSavedPreheat));
       let savedStartSec = isNaN(rawSavedStart)
-        ? 0.9
+        ? 1.2
         : Math.max(0.5, Math.min(4.0, rawSavedStart));
       // 비상 정지(100V이하 정지, 초): 기본값 0(설정 목록: 없음 / 팝업: 정지 안함), 설정 범위 60~3600(1분~1시간)
       let rawSavedNoAc = parseInt(localStorage.getItem(STORAGE_KEY_NOAC), 10);
@@ -3463,6 +3917,7 @@
             if (k.startsWith("ble_")) localStorage.removeItem(k);
           });
         } catch (e) {}
+        try { if (typeof SCHED_NOTIF !== "undefined") SCHED_NOTIF.cancel(); } catch (e) {}
       }
 
       function calcGaugePercent(val, min, max) {
@@ -3556,6 +4011,99 @@
         return `${m}월 ${d}일 ${period} ${h12}시 ${min}분`;
       }
 
+      // ★ [11/28] 자동 시동 예약 10분 전 로컬 알림 (Capacitor LocalNotifications · 앱 종료/비연결 상태에서도 동작)
+      const SCHED_NOTIF = (() => {
+        const NOTIF_ID = 1010;
+        const CH_ID = "gen_sched_warn";
+        const STORE_KEY = "jkyung_sched_notif_at";
+        const MSG = "10분 후 경고벨이 울린 후 발전기가 시동됩니다. 안전을 확인하세요. 모듈 스위치가 꺼져 있거나 중간에 수동으로 시동한 경우에는 이미 예약이 취소되었습니다.";
+        let channelReady = false;
+        let lastFireMs = Number(localStorage.getItem(STORE_KEY) || "0") || 0;
+
+        function getPlugin() {
+          try {
+            return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications
+              ? window.Capacitor.Plugins.LocalNotifications
+              : null;
+          } catch (e) { return null; }
+        }
+
+        async function ensureReady(plugin, requestPerm) {
+          try {
+            let perm = await plugin.checkPermissions();
+            if (!perm || perm.display !== "granted") {
+              if (!requestPerm) return false;
+              perm = await plugin.requestPermissions();
+              if (!perm || perm.display !== "granted") return false;
+            }
+            if (!channelReady && typeof plugin.createChannel === "function") {
+              try {
+                await plugin.createChannel({
+                  id: CH_ID,
+                  name: "발전기 시동 예약 알림",
+                  description: "자동 시동 예약 10분 전 안전 확인 알림",
+                  importance: 4,
+                  visibility: 1,
+                  sound: "default",
+                  vibration: true,
+                });
+              } catch (e) {}
+              channelReady = true;
+            }
+            return true;
+          } catch (e) { return false; }
+        }
+
+        async function cancel() {
+          lastFireMs = 0;
+          try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+          const plugin = getPlugin();
+          if (!plugin) return;
+          try { await plugin.cancel({ notifications: [{ id: NOTIF_ID }] }); } catch (e) {}
+        }
+
+        async function schedule(waitSec, requestPerm = true) {
+          const sec = Math.max(0, parseInt(waitSec, 10) || 0);
+          if (sec <= 600) {
+            await cancel();
+            return;
+          }
+          const fireMs = Date.now() + (sec - 600) * 1000;
+          const plugin = getPlugin();
+          if (!plugin) return;
+          const ok = await ensureReady(plugin, requestPerm);
+          if (!ok) return;
+          try { await plugin.cancel({ notifications: [{ id: NOTIF_ID }] }); } catch (e) {}
+          try {
+            await plugin.schedule({
+              notifications: [{
+                id: NOTIF_ID,
+                title: "⚡ 발전기 자동 시동 10분 전",
+                body: MSG,
+                largeBody: MSG,
+                channelId: CH_ID,
+                schedule: { at: new Date(fireMs), allowWhileIdle: true },
+              }],
+            });
+            lastFireMs = fireMs;
+            try { localStorage.setItem(STORE_KEY, String(fireMs)); } catch (e) {}
+          } catch (e) {}
+        }
+
+        function sync(waitSec) {
+          const sec = Math.max(0, parseInt(waitSec, 10) || 0);
+          if (sec <= 600) {
+            if (lastFireMs > 0) cancel();
+            return;
+          }
+          const targetMs = Date.now() + (sec - 600) * 1000;
+          if (lastFireMs > 0 && Math.abs(targetMs - lastFireMs) < 30000) return;
+          schedule(sec, false);
+        }
+
+        return { schedule, sync, cancel };
+      })();
+
       // ★ [v17] 발전기 시동 예약 카운트다운 동기화 (ESP32 실시간 sch_ / st_[16..17] 단일 기준 · 운전 중에도 내부 유지, 정지 시에만 메인창 표시)
       function stopScheduledStartLocal() {
         if (schedCountdownTimer) {
@@ -3573,9 +4121,14 @@
         const cleanRun = Math.max(0, parseInt(runSec, 10) || 0);
 
         if (!isConnected || sysLocked || cleanWait <= 0 || cleanRun <= 0) {
+          if (isConnected && !sysLocked && (cleanWait <= 0 || cleanRun <= 0)) {
+            SCHED_NOTIF.cancel();
+          }
           stopScheduledStartLocal();
           return;
         }
+
+        SCHED_NOTIF.sync(cleanWait);
 
         schedRunDurationSec = cleanRun;
         if (
@@ -3955,6 +4508,7 @@
           resetAutoStartState();
           return;
         }
+        SCHED_NOTIF.cancel();
         armStartDiagnostics();
 
         runAutoStartTimeline(1, Math.round(AUTO_BELL_PRE_SEC * 1000));
@@ -4160,26 +4714,15 @@
       function syncReserveButtonUI() {
         const cardReserve = document.getElementById("reserveInlineCard");
         const txtReserve = document.getElementById("reserveBtnText");
-        const rSlider = document.getElementById("reserveSlider");
 
         if (isGeneratorRunning && reserveRemainSeconds > 0) {
           if (cardReserve) cardReserve.classList.add("active");
           if (txtReserve) txtReserve.innerText = formatHMS(reserveRemainSeconds);
-          if (rSlider) {
-            rSlider.max = 3600;
-            rSlider.value = Math.min(3600, reserveRemainSeconds);
-            updateSliderVisualFill(rSlider);
-          }
         } else {
           if (cardReserve) cardReserve.classList.remove("active");
           // 아직 [설정]을 누르기 전(tempReserveMinutes > 0)이면 선택 중인 시간을 미리 표시
           const previewSec = tempReserveMinutes > 0 ? tempReserveMinutes * 60 : 0;
           if (txtReserve) txtReserve.innerText = formatHMS(previewSec);
-          if (rSlider) {
-            rSlider.max = 3600;
-            rSlider.value = previewSec > 0 ? Math.min(3600, previewSec) : 3600;
-            updateSliderVisualFill(rSlider);
-          }
         }
       }
 
@@ -4864,6 +5407,7 @@
         espStageRemMs = 0;
         espRetryAttempt = 0;
         espStopFail = false;
+        curEspFwVersion = "";
 
         if (isGeneratorRunning) {
           disconnectedWhileRunning = true;
@@ -5051,6 +5595,14 @@
           applyEspScheduleSec(wSec, rSec, true);
         } else if (msg.startsWith("fail_")) {
           showSchedFailModal();
+        } else if (msg.startsWith("done_")) {
+          const dp = msg.substring(5).split(",");
+          const dRun = parseInt(dp[0], 10) || 0;
+          const dAgo = dp.length >= 2 ? parseInt(dp[1], 10) : -1;
+          if (dRun > 0) showSchedDoneModal(dRun, isNaN(dAgo) ? -1 : dAgo);
+        } else if (msg.startsWith("ver_")) {
+          curEspFwVersion = msg.substring(4).trim();
+          if (typeof refreshSettingsMenuValues === "function") refreshSettingsMenuValues();
         } else if (msg.startsWith("st_")) {
           const parts = msg.substring(3).split(",");
           if (parts.length >= 6) {
@@ -5359,6 +5911,7 @@
         const fastDuringPreheat = !!preheatCountdownTimer;
         const cmd = fastDuringPreheat ? "CMD_START_FAST" : "CMD_START";
         if (!(await sendBleCmd(cmd))) return;
+        SCHED_NOTIF.cancel();
         if (manualBellTimer) stopManualBellCountdown();
         armStartDiagnostics();
         const basePrepMs = fastDuringPreheat ? 1000 : 4000;
@@ -5578,7 +6131,6 @@
           "setBoxTank",
           "setBoxFuelRate",
         ];
-        const btnDefault = document.getElementById("btnSettingsDefault");
         const canEdit = isConnected && !sysLocked;
         boxIds.forEach((id) => {
           const box = document.getElementById(id);
@@ -5587,7 +6139,6 @@
           const btn = box.querySelector(".btn-row-setting");
           if (btn) btn.disabled = sysLocked;
         });
-        if (btnDefault) btnDefault.disabled = !canEdit;
         const itemRange = document.getElementById("settingItemRange");
         const itemDefault = document.getElementById("btnSettingItemDefault");
         const itemConfirm = document.getElementById("btnSettingItemConfirm");
@@ -5844,6 +6395,8 @@
         const ok = await sendBleCmd(`SCHED_${waitSec}_${runSec}`);
         if (!ok) {
           pendingSchedUntilMs = 0;
+        } else {
+          SCHED_NOTIF.schedule(waitSec, true);
         }
       }
 
@@ -6092,6 +6645,57 @@
         if (isConnected) await sendBleCmd("CMD_FAIL_ACK");
       }
 
+      function formatSchedDoneDuration(sec) {
+        const totalMin = Math.max(1, Math.round((sec || 0) / 60));
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        if (h > 0 && m > 0) return `${h}시간 ${m}분간`;
+        if (h > 0) return `${h}시간 동안`;
+        return `${m}분간`;
+      }
+
+      function recordSchedDoneToRunHistory(startMs, endMs, runSec) {
+        try {
+          const list = loadRunHistory();
+          const idx = list.findIndex((it) => it && Math.abs((it.startMs || 0) - startMs) <= 180000);
+          if (idx >= 0) {
+            list[idx].active = false;
+            list[idx].endMs = Math.max(list[idx].endMs || 0, endMs);
+            list[idx].durSec = Math.max(list[idx].durSec || 0, runSec);
+          } else {
+            list.unshift({ startMs, endMs, durSec: runSec, active: false });
+            list.sort((a, b) => (b.startMs || 0) - (a.startMs || 0));
+          }
+          saveRunHistory(list);
+          if (typeof refreshSettingsMenuValues === "function") refreshSettingsMenuValues();
+        } catch (e) {}
+      }
+
+      function showSchedDoneModal(runSec, agoSec) {
+        const m = document.getElementById("schedDoneModal");
+        const msgEl = document.getElementById("schedDoneMsg");
+        if (!m || !msgEl) return;
+        const durText = formatSchedDoneDuration(runSec);
+        if (agoSec >= 0 && agoSec < 4000000000) {
+          const endMs = Date.now() - agoSec * 1000;
+          const startMs = endMs - runSec * 1000;
+          const d = new Date(startMs);
+          const p = getKoreanPeriodAndHour12(d.getHours());
+          const minStr = d.getMinutes() > 0 ? ` ${d.getMinutes()}분` : "";
+          msgEl.innerHTML = `${d.getDate()}일 ${p.period} ${p.h12}시${minStr}부터 ${durText} 자동운전을 성공적으로 실시했습니다.<br />자세한 기록은 설정창에서 운행기록을 확인하세요.`;
+          recordSchedDoneToRunHistory(startMs, endMs, runSec);
+        } else {
+          msgEl.innerHTML = `${durText} 자동운전을 성공적으로 실시했습니다.<br />자세한 기록은 설정창에서 운행기록을 확인하세요.`;
+        }
+        m.classList.add("show");
+      }
+
+      async function confirmSchedDoneModal() {
+        const m = document.getElementById("schedDoneModal");
+        if (m) m.classList.remove("show");
+        if (isConnected) await sendBleCmd("CMD_DONE_ACK");
+      }
+
       function openSchedCancelModal() {
         if (!isConnected || sysLocked || schedStartRemainSec <= 0) return;
         document.getElementById("schedCancelModal").classList.add("show");
@@ -6113,6 +6717,7 @@
         pendingSchedRunForStartSec = 0;
         pendingSchedRunExpireMs = 0;
         stopScheduledStartLocal();
+        SCHED_NOTIF.cancel();
         await sendBleCmd("SCHED_0_0");
       }
 
@@ -6122,7 +6727,7 @@
         preheat: {
           title: "예열 시간",
           desc: "시동 전 엔진 예열 시간을 설정합니다.",
-          defaultVal: 8.0,
+          defaultVal: 10.0,
           min: 1.0,
           max: 15.0,
           step: 0.5,
@@ -6133,7 +6738,7 @@
           applyAndSend: async (rawVal) => {
             const prev = savedPreheatSec;
             const num = parseFloat(rawVal);
-            const next = isNaN(num) ? 8.0 : Math.round(Math.max(1.0, Math.min(15.0, num)) * 10) / 10;
+            const next = isNaN(num) ? 10.0 : Math.round(Math.max(1.0, Math.min(15.0, num)) * 10) / 10;
             if (Math.round(next * 10) === Math.round(prev * 10)) return true;
             savedPreheatSec = next;
             localStorage.setItem(STORAGE_KEY_PREHEAT, String(savedPreheatSec));
@@ -6155,7 +6760,7 @@
         start: {
           title: "시동 시간",
           desc: "스타터 모터(시동) 작동 시간을 설정합니다.",
-          defaultVal: 0.9,
+          defaultVal: 1.2,
           min: 0.5,
           max: 4.0,
           step: 0.1,
@@ -6166,7 +6771,7 @@
           applyAndSend: async (rawVal) => {
             const prev = savedStartSec;
             const num = parseFloat(rawVal);
-            const next = isNaN(num) ? 0.9 : Math.round(Math.max(0.5, Math.min(4.0, num)) * 10) / 10;
+            const next = isNaN(num) ? 1.2 : Math.round(Math.max(0.5, Math.min(4.0, num)) * 10) / 10;
             if (Math.round(next * 10) === Math.round(prev * 10)) return true;
             savedStartSec = next;
             localStorage.setItem(STORAGE_KEY_START, String(savedStartSec));
@@ -6346,6 +6951,12 @@
           const shortName = rawDevName.replace(/^korea[_\-\s]*/i, "");
           elChangeGen.innerText = shortName || "미연결";
         }
+        const elVerFooter = document.getElementById("settingsVersionFooter");
+        if (elVerFooter) {
+          elVerFooter.innerText = (isConnected && curEspFwVersion)
+            ? `App ${APP_VERSION} · FW ${curEspFwVersion}`
+            : `App ${APP_VERSION}`;
+        }
       }
 
       function openSettingsModal() {
@@ -6421,6 +7032,34 @@
         document.getElementById("settingItemVal").innerText = cfg.formatVal(cfg.defaultVal);
       }
 
+      const USER_MANUAL_URL = "https://jkyungcom-sketch.github.io/gen-controller/manual.html";
+
+      function openUserManual() {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          showToast("인터넷 연결 후 사용 설명서를 확인할 수 있습니다.");
+          return;
+        }
+        const m = document.getElementById("userManualModal");
+        const f = document.getElementById("userManualFrame");
+        if (m && f) {
+          f.src = USER_MANUAL_URL + "?v=1202";
+          m.classList.add("show");
+          return;
+        }
+        window.open(USER_MANUAL_URL, "_blank", "noopener,noreferrer");
+      }
+
+      function closeUserManualModal() {
+        const m = document.getElementById("userManualModal");
+        if (m) m.classList.remove("show");
+      }
+
+      window.addEventListener("message", function (e) {
+        if (e && e.data === "CLOSE_MANUAL") {
+          closeUserManualModal();
+        }
+      });
+
       function openChangeGenModal() {
         const modal = document.getElementById("changeGenModal");
         if (modal) modal.classList.add("show");
@@ -6456,6 +7095,7 @@
         curDcBatt = 0;
         curEspRunSec = 0;
         hasEspRunField = false;
+        curEspFwVersion = "";
         hasEspChargeField = false;
         curEspCharging = false;
         hzBandCount = 0;
@@ -6935,26 +7575,47 @@
           openSettingsModal = function () { _os.apply(this, arguments); syncRow(); };
         }
         // (3) 상태 변화 감시 (바뀔 때만)
-        var prev = "", prevFail = false, prevAutoKey = "", prevRun = false, prevConn = false, actAt = 0; var prevRem = 0; var bellSeen = false;   // 이번 자동 운전에서 경고벨 카운트다운을 실제로 본 뒤에만 "예열/시동 합니다" 멘트 허용
+        var prev = "", prevFail = false, prevAutoKey = "", prevRun = false, prevConn = false, actAt = 0; var prevRem = 0; var bellSeen = false; var retryDelayTimer = null;   // 이번 자동 운전에서 경고벨 카운트다운을 실제로 본 뒤에만 "예열/시동 합니다" 멘트 허용 (2·3차 예약 재시도는 경고벨 생략)
         var STARTISH = /^(시동 중|예열 중|경고벨 작동|시동 재시도)/;
         setInterval(function () {
           try {
             var el = document.getElementById("heroState"); if (!el) return;
             var t = el.innerText;
+            var retryAtt = (typeof espRetryAttempt !== "undefined") ? espRetryAttempt : 0;
             if (STARTISH.test(t)) actAt = Date.now();
             if (window.__voiceActAt && window.__voiceActAt > actAt) actAt = window.__voiceActAt;                 // 시동 관련 동작 중 시각 기록
+            if (retryDelayTimer && (!/^시동 재시도/.test(t) || (typeof isGeneratorRunning !== "undefined" && isGeneratorRunning))) {
+              clearTimeout(retryDelayTimer); retryDelayTimer = null;
+            }
             if (t !== prev) {
               if (t === "시동 성공" && STARTISH.test(prev)) say("running");
-              else if (t === "경고벨 작동") say("bell");
-              else if (/^시동 재시도/.test(t)) say("retry");
+              else if (t === "경고벨 작동") {
+                if (retryAtt === 1) say("auto");
+                say("bell");
+              } else if (/^시동 재시도/.test(t)) {
+                if (retryDelayTimer) { clearTimeout(retryDelayTimer); retryDelayTimer = null; }
+                // 1/3·2/3만 5초 지연 후 재시도 멘트 (5초 내 전압 생성/상태 이탈 시 취소, 3/3은 4차 없으므로 생략)
+                if (retryAtt === 1 || retryAtt === 2) {
+                  retryDelayTimer = setTimeout(function () {
+                    retryDelayTimer = null;
+                    try {
+                      var cur = document.getElementById("heroState");
+                      var curT = cur ? cur.innerText : "";
+                      var runNow = (typeof isGeneratorRunning !== "undefined") && !!isGeneratorRunning;
+                      if (!runNow && /^시동 재시도/.test(curT)) say("retry");
+                    } catch (e) {}
+                  }, 5000);
+                }
+              }
               else if (t === "점검 필요") say("locked");
               else if ((t === "연결 안됨" || t === "재연결 중") && /^(시동 성공|시동 준비완료|시동 중|예열 중|경고벨 작동|시동 재시도)/.test(prev)) say("lost");
               prev = t;
             }
-            // 자동 운전: 경고벨이 끝난 뒤 단계가 바뀔 때 "예열 합니다" / "시동 합니다"
+            // 자동 운전: 경고벨이 끝난 뒤(또는 2·3차 예약 재시도 경고벨 생략 시) 단계가 바뀔 때 "예열 합니다" / "시동 합니다"
             var autoKey = "";
             if (typeof isAutoStartActive === "undefined" || !isAutoStartActive) bellSeen = false;
             else if (typeof autoBellCountdownTimer !== "undefined" && autoBellCountdownTimer) bellSeen = true;
+            else if (retryAtt >= 2) bellSeen = true;
             if (typeof isAutoStartActive !== "undefined" && isAutoStartActive && bellSeen && !autoBellCountdownTimer && !isGeneratorRunning) {
               autoKey = (typeof autoStartPhaseText !== "undefined") ? String(autoStartPhaseText) : "";
             }
@@ -6979,6 +7640,464 @@
         }, 300);
         syncRow();
         return { say: say, toggle: toggle, lines: LINES };
+      })();
+    </script>
+    <script>
+      // ===== 현재 위치 날씨 팝업 + 한국어 음성 자동 안내 (독립 모듈 · BLE 무접촉) =====
+      (function () {
+        var weatherCache = null;
+        var weatherBusy = false;
+        var weatherAudio = null;
+        var weatherUnlocked = false;
+        var SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+        function ensureWeatherAudio() {
+          if (!weatherAudio) {
+            weatherAudio = new Audio();
+            weatherAudio.preload = "auto";
+            weatherAudio.setAttribute("playsinline", "");
+          }
+          return weatherAudio;
+        }
+
+        function unlockWeatherAudio() {
+          if (weatherUnlocked) return;
+          try {
+            var a = ensureWeatherAudio();
+            a.muted = true;
+            a.src = SILENT_WAV;
+            var p = a.play();
+            if (p && typeof p.then === "function") {
+              p.then(function () {
+                a.pause();
+                a.muted = false;
+                weatherUnlocked = true;
+              }).catch(function () {
+                a.muted = false;
+              });
+            } else {
+              a.muted = false;
+              weatherUnlocked = true;
+            }
+          } catch (e) {}
+        }
+
+        function wmoToKo(code) {
+          var c = Number(code);
+          if (c === 0) return { icon: "☀️", text: "맑음" };
+          if (c === 1) return { icon: "🌤️", text: "대체로 맑음" };
+          if (c === 2) return { icon: "⛅", text: "구름 조금" };
+          if (c === 3) return { icon: "☁️", text: "흐림" };
+          if (c === 45 || c === 48) return { icon: "🌫️", text: "안개" };
+          if (c >= 51 && c <= 57) return { icon: "🌦️", text: "이슬비" };
+          if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return { icon: "🌧️", text: "비" };
+          if ((c >= 71 && c <= 77) || c === 85 || c === 86) return { icon: "🌨️", text: "눈" };
+          if (c >= 95) return { icon: "⛈️", text: "천둥번개" };
+          return { icon: "🌤️", text: "구름" };
+        }
+
+        function fmtTempSpeech(v) {
+          var n = Math.round(Number(v));
+          if (isNaN(n)) return "";
+          if (n < 0) return "영하 " + Math.abs(n) + "도";
+          if (n === 0) return "영도";
+          if (n <= 9) return "영상 " + n + "도";
+          return n + "도";
+        }
+
+        function stopWeatherSpeech() {
+          try {
+            if (weatherAudio) {
+              weatherAudio.pause();
+              weatherAudio.currentTime = 0;
+            }
+          } catch (e) {}
+          try {
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+          } catch (e) {}
+        }
+
+        function speakFallbackTts(text) {
+          try {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = "ko-KR";
+            u.rate = 1.05;
+            u.pitch = 1.0;
+            var vs = (window.speechSynthesis.getVoices() || []).filter(function (v) {
+              return /^ko/i.test(v.lang);
+            });
+            if (vs[0]) u.voice = vs[0];
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        }
+
+        function speakWeatherText(text) {
+          if (!text) return;
+          stopWeatherSpeech();
+          try {
+            var a = ensureWeatherAudio();
+            a.muted = false;
+            a.volume = 1.0;
+            a.src = "/weather_tts?v=4&text=" + encodeURIComponent(text.slice(0, 280));
+            a.onerror = function () { speakFallbackTts(text); };
+            var p = a.play();
+            if (p && typeof p.catch === "function") {
+              p.catch(function () { speakFallbackTts(text); });
+            }
+          } catch (e) {
+            speakFallbackTts(text);
+          }
+        }
+
+        function getGpsCoords() {
+          return new Promise(function (resolve, reject) {
+            if (!navigator.geolocation) return reject(new Error("no_geo"));
+            navigator.geolocation.getCurrentPosition(
+              function (pos) {
+                resolve({
+                  lat: pos.coords.latitude,
+                  lon: pos.coords.longitude,
+                  source: "GPS 위치",
+                  fallbackCity: ""
+                });
+              },
+              function (err) { reject(err); },
+              { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 }
+            );
+          });
+        }
+
+        function getIpCoords() {
+          return fetch("https://get.geojs.io/v1/ip/geo.json")
+            .then(function (r) { if (!r.ok) throw new Error("geojs"); return r.json(); })
+            .then(function (d) {
+              if (!d || !d.latitude || !d.longitude) throw new Error("geojs_empty");
+              return {
+                lat: parseFloat(d.latitude),
+                lon: parseFloat(d.longitude),
+                source: "대략 위치(IP)",
+                fallbackCity: [d.region, d.city].filter(Boolean).join(" ")
+              };
+            })
+            .catch(function () {
+              return fetch("https://ipwho.is/")
+                .then(function (r) { if (!r.ok) throw new Error("ipwho"); return r.json(); })
+                .then(function (d) {
+                  if (!d || d.success === false) throw new Error("ipwho_fail");
+                  return {
+                    lat: parseFloat(d.latitude),
+                    lon: parseFloat(d.longitude),
+                    source: "대략 위치(IP)",
+                    fallbackCity: [d.region, d.city].filter(Boolean).join(" ")
+                  };
+                });
+            });
+        }
+
+        function getKoPlaceName(lat, lon, fallbackCity) {
+          var url = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" +
+            encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon) + "&localityLanguage=ko";
+          return fetch(url)
+            .then(function (r) { if (!r.ok) throw new Error("revgeo"); return r.json(); })
+            .then(function (d) {
+              var parts = [];
+              if (d.principalSubdivision) parts.push(d.principalSubdivision);
+              if (d.city && parts.indexOf(d.city) < 0) parts.push(d.city);
+              if (d.locality && parts.indexOf(d.locality) < 0) parts.push(d.locality);
+              var name = parts.slice(0, 3).join(" ").trim();
+              return name || fallbackCity || "현재 위치";
+            })
+            .catch(function () {
+              return fallbackCity || "현재 위치";
+            });
+        }
+
+        function fetchOpenMeteo(lat, lon) {
+          var url = "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(lat) +
+            "&longitude=" + encodeURIComponent(lon) +
+            "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m" +
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+            "&timezone=Asia%2FSeoul&forecast_days=2";
+          return fetch(url).then(function (r) {
+            if (!r.ok) throw new Error("meteo");
+            return r.json();
+          });
+        }
+
+        function renderWeather(data) {
+          var elLoc = document.getElementById("weatherLocation");
+          var elSrc = document.getElementById("weatherLocSource");
+          var elBig = document.getElementById("weatherBigIcon");
+          var elTop = document.getElementById("weatherTopIcon");
+          var elTmp = document.getElementById("weatherTemp");
+          var elDesc = document.getElementById("weatherDesc");
+          var elFeels = document.getElementById("weatherFeels");
+          var elMM = document.getElementById("weatherMinMax");
+          var elRain = document.getElementById("weatherRain");
+          var elWind = document.getElementById("weatherWind");
+          var elTip = document.getElementById("weatherTipBox");
+          var elSt = document.getElementById("weatherStatusMsg");
+
+          if (elLoc) elLoc.innerText = data.place;
+          if (elSrc) elSrc.innerText = data.source;
+          if (elBig) elBig.innerText = data.icon;
+          if (elTop) elTop.innerText = data.icon;
+          if (elTmp) elTmp.innerText = Math.round(data.temp) + "°C";
+          if (elDesc) elDesc.innerText = data.desc;
+          if (elFeels) elFeels.innerText = Math.round(data.feels) + "°C";
+          if (elMM) elMM.innerText = Math.round(data.tmin) + "° / " + Math.round(data.tmax) + "°";
+          if (elRain) elRain.innerText = data.rainProb + "%";
+          if (elWind) elWind.innerText = data.windMs.toFixed(1) + " m/s · " + Math.round(data.humid) + "%";
+          if (elTip) {
+            if (data.temp <= 5) {
+              elTip.innerText = "❄️ 기온이 낮습니다. 예열 시간을 넉넉히 두고 시동하세요.";
+              elTip.style.display = "block";
+            } else {
+              elTip.style.display = "none";
+            }
+          }
+          var elTmrIcon = document.getElementById("weatherTmrIcon");
+          var elTmrDesc = document.getElementById("weatherTmrDesc");
+          var elTmrMM = document.getElementById("weatherTmrMinMax");
+          var elTmrRain = document.getElementById("weatherTmrRain");
+          if (elTmrIcon && data.tmr) elTmrIcon.innerText = data.tmr.icon;
+          if (elTmrDesc && data.tmr) elTmrDesc.innerText = data.tmr.desc;
+          if (elTmrMM && data.tmr) elTmrMM.innerText = Math.round(data.tmr.tmin) + "° / " + Math.round(data.tmr.tmax) + "°";
+          if (elTmrRain && data.tmr) elTmrRain.innerText = "강수 " + data.tmr.rainProb + "%";
+          if (elSt) elSt.innerText = data.timeStr;
+        }
+
+        function loadAndSpeakWeather(forceRefresh) {
+          if (typeof navigator !== "undefined" && navigator.onLine === false) {
+            if (typeof showToast === "function") showToast("인터넷 연결 후 날씨를 확인할 수 있습니다.");
+            return;
+          }
+          if (!forceRefresh && weatherCache && (Date.now() - weatherCache.ts < 300000)) {
+            renderWeather(weatherCache);
+            speakWeatherText(weatherCache.speech);
+            return;
+          }
+          if (weatherBusy) return;
+          weatherBusy = true;
+          var elSt = document.getElementById("weatherStatusMsg");
+          if (elSt) elSt.innerText = "현재 위치의 날씨를 불러오는 중...";
+
+          getGpsCoords()
+            .catch(function () { return getIpCoords(); })
+            .then(function (loc) {
+              return Promise.all([
+                getKoPlaceName(loc.lat, loc.lon, loc.fallbackCity),
+                fetchOpenMeteo(loc.lat, loc.lon)
+              ]).then(function (res) {
+                var place = res[0];
+                var m = res[1];
+                var cur = m.current || {};
+                var daily = m.daily || {};
+                var w = wmoToKo(cur.weather_code);
+                var temp = Number(cur.temperature_2m);
+                var feels = Number(cur.apparent_temperature);
+                var humid = Number(cur.relative_humidity_2m || 0);
+                var windMs = Number(cur.wind_speed_10m || 0) / 3.6;
+                var tmax = (daily.temperature_2m_max && daily.temperature_2m_max[0] !== undefined) ? Number(daily.temperature_2m_max[0]) : temp;
+                var tmin = (daily.temperature_2m_min && daily.temperature_2m_min[0] !== undefined) ? Number(daily.temperature_2m_min[0]) : temp;
+                var rainProb = (daily.precipitation_probability_max && daily.precipitation_probability_max[0] !== undefined) ? Math.round(Number(daily.precipitation_probability_max[0])) : 0;
+
+                var now = new Date();
+                var yyyy = now.getFullYear();
+                var mo = String(now.getMonth() + 1).padStart(2, "0");
+                var dd = String(now.getDate()).padStart(2, "0");
+                var days = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+                var dayStr = days[now.getDay()];
+                var h24 = now.getHours();
+                var ampm = h24 < 12 ? "오전" : "오후";
+                var h12 = h24 % 12;
+                if (h12 === 0) h12 = 12;
+                var fullDateStr = yyyy + "/" + mo + "/" + dd + "   " + dayStr + "   " + ampm + " " + h12 + "시";
+
+                var tmr = null;
+                if (daily.temperature_2m_max && daily.temperature_2m_max.length >= 2) {
+                  var tw = wmoToKo(daily.weather_code ? daily.weather_code[1] : cur.weather_code);
+                  var tTmax = Number(daily.temperature_2m_max[1]);
+                  var tTmin = Number(daily.temperature_2m_min[1]);
+                  var tRain = (daily.precipitation_probability_max && daily.precipitation_probability_max[1] !== undefined)
+                    ? Math.round(Number(daily.precipitation_probability_max[1])) : 0;
+                  tmr = { icon: tw.icon, desc: tw.text, tmin: tTmin, tmax: tTmax, rainProb: tRain };
+                }
+
+                var speech = "현재 " + place + " 날씨는 " + w.text + ", 기온은 " + fmtTempSpeech(temp) + "입니다. " +
+                  "오늘 최저 " + fmtTempSpeech(tmin) + ", 최고 " + fmtTempSpeech(tmax) + "이며, " +
+                  (rainProb >= 30 ? "강수 확률은 " + rainProb + "퍼센트입니다." : "큰 비 소식은 없습니다.");
+                if (tmr) {
+                  speech += " 내일은 " + tmr.desc + ", 최저 " + fmtTempSpeech(tmr.tmin) + ", 최고 " + fmtTempSpeech(tmr.tmax) + "이며, " +
+                    (tmr.rainProb >= 30 ? "강수 확률은 " + tmr.rainProb + "퍼센트입니다." : "큰 비 소식은 없습니다.");
+                }
+                if (temp <= 5) {
+                  speech += " 기온이 낮습니다. 예열 시간을 넉넉히 두고 시동하세요.";
+                }
+                speech += " 오빠, 오늘도 안전운전 부탁해요.";
+
+                weatherCache = {
+                  tmr: tmr,
+                  ts: Date.now(),
+                  place: place,
+                  source: loc.source,
+                  icon: w.icon,
+                  desc: w.text,
+                  temp: temp,
+                  feels: feels,
+                  humid: humid,
+                  windMs: windMs,
+                  tmin: tmin,
+                  tmax: tmax,
+                  rainProb: rainProb,
+                  timeStr: fullDateStr,
+                  speech: speech
+                };
+                renderWeather(weatherCache);
+                var modal = document.getElementById("weatherModal");
+                if (modal && modal.classList.contains("show")) {
+                  speakWeatherText(weatherCache.speech);
+                }
+              });
+            })
+            .catch(function () {
+              if (elSt) elSt.innerText = "날씨 정보를 가져오지 못했습니다. 잠시 후 다시 시도해주세요.";
+            })
+            .finally(function () {
+              weatherBusy = false;
+            });
+        }
+
+        window.openWeatherModal = function () {
+          if (typeof navigator !== "undefined" && navigator.onLine === false) {
+            if (typeof showToast === "function") showToast("인터넷 연결 후 날씨를 확인할 수 있습니다.");
+            return;
+          }
+          unlockWeatherAudio();
+          var m = document.getElementById("weatherModal");
+          if (m) m.classList.add("show");
+          loadAndSpeakWeather(false);
+        };
+
+        window.closeWeatherModal = function () {
+          stopWeatherSpeech();
+          var m = document.getElementById("weatherModal");
+          if (m) m.classList.remove("show");
+        };
+
+        window.speakWeatherAgain = function () {
+          if (weatherCache && weatherCache.speech) {
+            speakWeatherText(weatherCache.speech);
+          } else {
+            loadAndSpeakWeather(true);
+          }
+        };
+
+        window.refreshWeatherData = function () {
+          stopWeatherSpeech();
+          loadAndSpeakWeather(true);
+        };
+      })();
+    </script>
+    <script>
+      // ===== 기본모드 / 고급모드 전환 모듈 (최초 기본값: 기본모드 · 기본모드 확인 시 예약 전체 자동 취소) =====
+      (function () {
+        var UI_MODE_KEY = "app_ui_mode";
+        var draftMode = "basic";
+
+        function getSavedUiMode() {
+          try {
+            return localStorage.getItem(UI_MODE_KEY) === "pro" ? "pro" : "basic";
+          } catch (e) {
+            return "basic";
+          }
+        }
+
+        function applyUiMode(mode) {
+          var isBasic = (mode !== "pro");
+          document.body.classList.toggle("mode-basic", isBasic);
+          var el = document.getElementById("setUiModeVal");
+          if (el) el.innerText = isBasic ? "기본모드" : "고급모드";
+        }
+
+        function syncDraftButtons() {
+          var bBasic = document.getElementById("optUiModeBasic");
+          var bPro = document.getElementById("optUiModePro");
+          var cBasic = document.getElementById("optUiModeBasicChk");
+          var cPro = document.getElementById("optUiModeProChk");
+          var warn = document.getElementById("uiModeWarnBox");
+          if (bBasic) bBasic.classList.toggle("selected", draftMode === "basic");
+          if (bPro) bPro.classList.toggle("selected", draftMode === "pro");
+          if (cBasic) cBasic.innerText = draftMode === "basic" ? "✓ 선택됨" : "";
+          if (cPro) cPro.innerText = draftMode === "pro" ? "✓ 선택됨" : "";
+          if (warn) warn.style.display = (draftMode === "basic") ? "block" : "none";
+        }
+
+        window.selectUiModeDraft = function (mode) {
+          draftMode = (mode === "pro") ? "pro" : "basic";
+          syncDraftButtons();
+        };
+
+        window.openUiModeModal = function () {
+          draftMode = getSavedUiMode();
+          syncDraftButtons();
+          var m = document.getElementById("uiModeModal");
+          if (m) m.classList.add("show");
+        };
+
+        window.closeUiModeModal = function () {
+          var m = document.getElementById("uiModeModal");
+          if (m) m.classList.remove("show");
+        };
+
+        window.confirmUiModeModal = async function () {
+          var target = draftMode;
+          closeUiModeModal();
+          var cancelledAny = false;
+
+          if (target === "basic") {
+            try {
+              var connected = (typeof isConnected !== "undefined" && isConnected && (typeof sysLocked === "undefined" || !sysLocked));
+              // 1) 자동시동 예약 취소
+              var hasSched = (typeof schedStartRemainSeconds !== "undefined" && schedStartRemainSeconds > 0) ||
+                (typeof schedStartRetryAttempt !== "undefined" && schedStartRetryAttempt > 0);
+              if (typeof stopScheduledStartLocal === "function") {
+                try { stopScheduledStartLocal(); } catch (e) {}
+              }
+              if (typeof SCHED_NOTIF !== "undefined" && SCHED_NOTIF && typeof SCHED_NOTIF.cancel === "function") {
+                try { SCHED_NOTIF.cancel(); } catch (e) {}
+              }
+              if (connected && typeof sendBleCmd === "function") {
+                if (typeof pendingSchedUntilMs !== "undefined") pendingSchedUntilMs = Date.now() + 1200;
+                if (typeof pendingSchedRunForStartSec !== "undefined") pendingSchedRunForStartSec = 0;
+                if (typeof pendingSchedRunExpireMs !== "undefined") pendingSchedRunExpireMs = 0;
+                await sendBleCmd("SCHED_0_0");
+                if (hasSched) cancelledAny = true;
+              }
+              // 2) 자동 꺼짐(예약 정지) 취소
+              var hasReserve = (typeof reserveRemainSeconds !== "undefined" && reserveRemainSeconds > 0);
+              if (connected && typeof cancelInlineReserve === "function") {
+                await cancelInlineReserve();
+                if (hasReserve) cancelledAny = true;
+              }
+            } catch (e) {}
+          }
+
+          try { localStorage.setItem(UI_MODE_KEY, target); } catch (e) {}
+          applyUiMode(target);
+          if (typeof showToast === "function") {
+            if (target === "basic") {
+              showToast(cancelledAny ? "기본모드로 전환 및 예약이 모두 취소되었습니다." : "기본모드로 전환되었습니다.");
+            } else {
+              showToast("고급모드로 전환되었습니다.");
+            }
+          }
+        };
+
+        // 최초 진입 시 즉시 적용 (최초 설치 기본값: 기본모드)
+        applyUiMode(getSavedUiMode());
       })();
     </script>
   </body>
