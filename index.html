@@ -3647,9 +3647,7 @@
       let manualBellEndAtMs = 0;
       let manualBellRemainText = "";
       let manualBellBusy = false;
-      const CRANK_REST_MS = 15000;
       let isStartCrankingPhase = false;
-      let lastAppCrankEndMs = 0;
       let startPrepEndAtMs = 0;
       let startTotalEndAtMs = 0;
       let preheatCountdownTimer = null;
@@ -5400,7 +5398,6 @@
         curEspCharging = false;
         hzBandCount = 0;
         isHzRunningApp = false;
-        lastAppCrankEndMs = 0;
         curEspRemainSec = 0;
         espStage = 0;
         espStageRemMs = 0;
@@ -5824,9 +5821,6 @@
           clearInterval(startCountdownTimer);
           startCountdownTimer = null;
         }
-        if (isStartCrankingPhase && isConnected) {
-          lastAppCrankEndMs = Date.now();
-        }
         isStartCrankingPhase = false;
         startPrepEndAtMs = 0;
         startTotalEndAtMs = 0;
@@ -5914,11 +5908,7 @@
         if (manualBellTimer) stopManualBellCountdown();
         armStartDiagnostics();
         const basePrepMs = fastDuringPreheat ? 1000 : 4000;
-        const restRemMs =
-          lastAppCrankEndMs > 0
-            ? Math.max(0, CRANK_REST_MS - (Date.now() - lastAppCrankEndMs))
-            : 0;
-        startStartVisualCountdown(Math.max(basePrepMs, restRemMs), fastDuringPreheat);
+        startStartVisualCountdown(basePrepMs, fastDuringPreheat);
         updateHero();
       }
 
@@ -7041,7 +7031,7 @@
         const m = document.getElementById("userManualModal");
         const f = document.getElementById("userManualFrame");
         if (m && f) {
-          f.src = USER_MANUAL_URL + "?v=1202";
+          f.src = USER_MANUAL_URL + "?v=1203";
           m.classList.add("show");
           return;
         }
@@ -7099,7 +7089,6 @@
         curEspCharging = false;
         hzBandCount = 0;
         isHzRunningApp = false;
-        lastAppCrankEndMs = 0;
         isGeneratorRunning = false;
         disconnectedWhileRunning = false;
         curCrankMinVolt = 0;
