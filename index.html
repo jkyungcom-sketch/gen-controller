@@ -368,7 +368,6 @@
       }
       /* ===== 기본모드 / 고급모드 표시 제어 ===== */
       body.mode-basic #manualBellRow,
-      body.mode-basic #manualStartRow .slider-inline-row,
       body.mode-basic #reserveBlock,
       body.mode-basic #schedStartBlock,
       body.mode-basic #cardBattCond,
@@ -1532,7 +1531,7 @@
       }
 
       /* ---------- Compact typography (글씨 축소) ---------- */
-      body { padding: 10px 12px 18px; }
+      body { padding: calc(28px + env(safe-area-inset-top, 0px)) 12px 18px; }
       .header { padding: 2px 2px 10px; margin-bottom: 10px; }
       .status-badge { font-size: 0.84rem; padding: 8px 14px; }
       .btn-settings-top { font-size: 0.8rem; padding: 8px 13px; }
@@ -1867,7 +1866,7 @@
         border-radius: 0;
         background: transparent;
         box-shadow: none;
-        padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+        padding: calc(28px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
         gap: 12px;
         justify-content: flex-start;
         overflow: hidden;
@@ -3320,7 +3319,7 @@
     <!-- [팝업 0-0H] 인앱 사용 설명서 뷰어 (닫기 시 설정창으로 즉시 복귀, BLE 연결 유지) -->
     <div id="userManualModal" class="pin-backdrop" style="z-index: 9999; padding: 0; align-items: stretch; justify-content: stretch;">
       <div style="width: 100%; height: 100%; display: flex; flex-direction: column; background: #0f172a;">
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #1e293b; border-bottom: 1px solid rgba(148,163,184,0.25); flex-shrink: 0;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: calc(16px + env(safe-area-inset-top, 0px)) 14px 12px; background: #1e293b; border-bottom: 1px solid rgba(148,163,184,0.25); flex-shrink: 0;">
           <span style="font-size: 1.05rem; font-weight: 800; color: #f8fafc;">📖 사용 설명서</span>
           <button type="button" onclick="closeUserManualModal()" style="padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.45); background: #334155; color: #f8fafc; font-size: 0.95rem; font-weight: 800; cursor: pointer;">
             ✕ 닫기
@@ -3333,7 +3332,7 @@
     <!-- [팝업 0-0I] 현재 위치 날씨 + 자동 음성 안내 (BLE 연결 유지) -->
     <div id="weatherModal" class="pin-backdrop" style="z-index: 9999; padding: 0; align-items: stretch; justify-content: stretch;">
       <div style="width: 100%; height: 100%; display: flex; flex-direction: column; background: #070d18;">
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #142033; border-bottom: 1px solid rgba(56,189,248,0.28); flex-shrink: 0;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: calc(16px + env(safe-area-inset-top, 0px)) 14px 12px; background: #142033; border-bottom: 1px solid rgba(56,189,248,0.28); flex-shrink: 0;">
           <span style="font-size: 1.05rem; font-weight: 800; color: #f8fafc;">🌤️ 현재 위치 날씨</span>
           <button type="button" onclick="closeWeatherModal()" style="padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.45); background: #334155; color: #f8fafc; font-size: 0.95rem; font-weight: 800; cursor: pointer;">
             ✕ 닫기
@@ -7740,7 +7739,7 @@
             var a = ensureWeatherAudio();
             a.muted = false;
             a.volume = 1.0;
-            a.src = "/weather_tts?v=4&text=" + encodeURIComponent(text.slice(0, 280));
+            a.src = "https://gen.138.2.30.11.sslip.io/weather_tts?v=4&text=" + encodeURIComponent(text.slice(0, 280));
             a.onerror = function () { speakFallbackTts(text); };
             var p = a.play();
             if (p && typeof p.catch === "function") {
