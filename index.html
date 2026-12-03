@@ -2489,7 +2489,7 @@
           <span class="cond-unit">V</span>
         </div>
         <div class="dial-range">
-          <span>400</span><span>480</span>
+          <span>350</span><span>550</span>
         </div>
       </div>
       <div id="cardFreq" class="cond-card dial-card is-off">
@@ -4860,10 +4860,10 @@
         } else {
           cardVolt.classList.remove("is-off");
           elVolt.innerText = Math.round(displayVolt);
-          ptrVolt.style.left = calcGaugePercent(displayVolt, 400, 480) + "%";
-          if (displayVolt >= 420 && displayVolt <= 460) {
+          ptrVolt.style.left = calcGaugePercent(displayVolt, 350, 550) + "%";
+          if (displayVolt >= 410 && displayVolt <= 490) {
             elVolt.style.color = "#34d399";
-          } else if (displayVolt >= 405 && displayVolt <= 475) {
+          } else if (displayVolt >= 375 && displayVolt <= 525) {
             elVolt.style.color = "#fbbf24";
           } else {
             elVolt.style.color = "#f87171";
