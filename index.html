@@ -2105,7 +2105,7 @@
         width: 100%;
         height: 10px;
         border-radius: 7px;
-        background: linear-gradient(90deg, #ef4444 0%, #ef4444 34%, #facc15 47%, #facc15 55%, #38bdf8 68%, #2563eb 100%);
+        background: linear-gradient(90deg, #ff4d5e 0%, #ff4d5e 34%, #ffb020 47%, #ffb020 55%, #10e0a0 68%, #10e0a0 100%);
         box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05);
         margin-bottom: 6px;
         transition: filter 0.3s, opacity 0.3s;
@@ -2114,12 +2114,19 @@
         filter: grayscale(100%);
         opacity: 0.25;
       }
-      #ptrBattCond {
+      #ptrBattCond,
+      #ptrFuel,
+      #ptrOil {
         transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #cardBattCond .cond-top,
+      #cardFuel .cond-top,
+      #cardDrive .cond-top {
+        min-height: 28px;
       }
       .batt-cond-labels .bd-lbl-1 { color: #fca5a5; }
       .batt-cond-labels .bd-lbl-2 { color: #fde68a; }
-      .batt-cond-labels .bd-lbl-3 { color: #93c5fd; }
+      .batt-cond-labels .bd-lbl-3 { color: #6ee7b7; }
       .cond-card.is-off .batt-cond-labels .bd-lbl-1,
       .cond-card.is-off .batt-cond-labels .bd-lbl-2,
       .cond-card.is-off .batt-cond-labels .bd-lbl-3 {
@@ -2508,7 +2515,7 @@
           <span class="cond-unit">Hz</span>
         </div>
         <div class="dial-range">
-          <span>56</span><span>64</span>
+          <span>50</span><span>70</span>
         </div>
       </div>
       <div id="cardBatt" class="cond-card dial-card is-off">
@@ -3072,7 +3079,7 @@
             </div>
           </div>
 
-          <div id="settingsVersionFooter" style="text-align: center; font-size: 0.78rem; color: #64748b; padding: 6px 0 2px; letter-spacing: 0.02em;">App v1</div>
+          <div id="settingsVersionFooter" style="text-align: center; font-size: 0.78rem; color: #64748b; padding: 6px 0 2px; letter-spacing: 0.02em;">App v2</div>
         </div>
       </div>
     </div>
@@ -3601,7 +3608,7 @@
       let everConnected = false;   // 한 번이라도 연결된 적 있는지 (끊김 배너 표시용)
       let toastTimer = null;
       let stopRetryTimer = null;   // 엔진 정지 재전송 타이머
-      const APP_VERSION = "v1";
+      const APP_VERSION = "v2";
       let curEspFwVersion = "";
       let packetCsSeen = false;    // 체크섬 붙은 패킷을 한 번이라도 받으면 이후엔 체크섬 필수(엄격 모드)
       let rxLineBuf = "";          // BLE 조각 패킷(MTU 분할) 줄 단위 재조립 버퍼
@@ -4868,7 +4875,7 @@
           }
         }
 
-        // 2. 엔진 컨디션 (실측 주파수, 최저 56Hz ~ 평균선 60Hz ~ 최고 64Hz)
+        // 2. 엔진 컨디션 (실측 주파수, 최저 50Hz ~ 평균선 60Hz ~ 최고 70Hz)
         if (!isConnected || sysLocked || curAcFreq < 5.0) {
           cardFreq.classList.add("is-off");
           elFreq.innerText = "0.0";
@@ -4876,10 +4883,10 @@
         } else {
           cardFreq.classList.remove("is-off");
           elFreq.innerText = curAcFreq.toFixed(1);
-          ptrFreq.style.left = calcGaugePercent(curAcFreq, 56, 64) + "%";
-          if (curAcFreq >= 58.5 && curAcFreq <= 61.5) {
+          ptrFreq.style.left = calcGaugePercent(curAcFreq, 50, 70) + "%";
+          if (curAcFreq >= 57.0 && curAcFreq <= 63.0) {
             elFreq.style.color = "#34d399";
-          } else if (curAcFreq >= 57.0 && curAcFreq <= 63.0) {
+          } else if (curAcFreq >= 54.0 && curAcFreq <= 66.0) {
             elFreq.style.color = "#fbbf24";
           } else {
             elFreq.style.color = "#f87171";
@@ -4986,7 +4993,7 @@
             ptrBattCond.style.left = "0%";
           } else {
             cardBattCond.classList.remove("is-off");
-            elCrankV.style.color = "#34d399";
+            elCrankV.style.color = battCondColor(curCrankMinVolt);
             if (curCrankMinVolt >= 4.0) {
               elCrankV.innerText = curCrankMinVolt.toFixed(1);
               if (!battCondPerfRunning) {
@@ -5231,7 +5238,7 @@
           let device = null;
           try {
             device = await navigator.bluetooth.requestDevice({
-              filters: [{ namePrefix: "korea" }],
+              filters: [{ namePrefix: "GMT-" }],
               optionalServices: [SERVICE_UUID],
             });
           } catch (filterErr) {
@@ -5241,10 +5248,10 @@
 
           if (!device || mySession !== connectSessionId) return;
 
-          // 선택 도중 블루투스를 껐거나 가짜 korea0000으로 넘어온 경우 차단
+          // 선택 도중 블루투스를 껐거나 가짜 GMT-0000으로 넘어온 경우 차단
           const btStillOn = await isPhoneBluetoothEnabled();
           const cleanName = sanitizeSsid(device.name || "");
-          if (!btStillOn || !cleanName || cleanName === "korea0000") {
+          if (!btStillOn || !cleanName || cleanName === "GMT-0000") {
             isConnecting = false;
             updateTopBarUI();
             openBtOffModal();
@@ -5323,7 +5330,7 @@
           bleDevice = device;
           const targetName =
             cleanName ||
-            sanitizeSsid(device.name || getSavedDeviceName() || "korea0000");
+            sanitizeSsid(device.name || getSavedDeviceName() || "GMT-0000");
 
           bleDevice.removeEventListener(
             "gattserverdisconnected",
@@ -5612,8 +5619,8 @@
             } else if (hzBandCount > 0) {
               hzBandCount--;
             }
-            if (hzBandCount >= 2) isHzRunningApp = true;
-            else if (hzBandCount === 0) isHzRunningApp = false;
+            // [12/03] 시동 보호에서 주파수 제외: isHzRunningApp 은 항상 false (운전·잠금 판단은 ESP 운전 판정/AC 전압만 사용)
+            isHzRunningApp = false;
             // [v17] 일반 텔레메트리 전압(curDcBatt)을 시동 최저전압 후보로 수집하던 경로 제거 (ESP 실측 crk_/cv_/st_[13]만 사용)
             const remSec = parseInt(parts[5], 10) || 0;
             curEspRemainSec = remSec;
@@ -6158,7 +6165,7 @@
           const rawDevName = isConnected
             ? ((bleDevice && sanitizeSsid(bleDevice.name)) || getSavedDeviceName() || "")
             : "";
-          const shortName = rawDevName.replace(/^korea[_\-\s]*/i, "");
+          const shortName = rawDevName.replace(/^GMT-[_\-\s]*/i, "");
           elChangeGen.innerText = shortName || "미연결";
         }
       }
@@ -6937,7 +6944,7 @@
           const rawDevName = isConnected
             ? ((bleDevice && sanitizeSsid(bleDevice.name)) || getSavedDeviceName() || "")
             : "";
-          const shortName = rawDevName.replace(/^korea[_\-\s]*/i, "");
+          const shortName = rawDevName.replace(/^GMT-[_\-\s]*/i, "");
           elChangeGen.innerText = shortName || "미연결";
         }
         const elVerFooter = document.getElementById("settingsVersionFooter");
@@ -7064,6 +7071,18 @@
         await selectAnotherGenerator();
       }
 
+      // [12/03] 다른 발전기 선택 시: 앱에 저장된 모든 설정을 기본값으로 되돌림 (UI 모드 → 기본모드, 운행 기록은 유지)
+      function resetAppSettingsToDefault() {
+        try {
+          [
+            STORAGE_KEY_PREHEAT, STORAGE_KEY_START, STORAGE_KEY_NOAC, STORAGE_KEY_FUEL,
+            STORAGE_KEY_FUEL_RATE, STORAGE_KEY_OIL, STORAGE_KEY_OIL_MAX, STORAGE_KEY_CRANK_V,
+            "app_ui_mode", "voice_on",
+            "jkyung_sched_notif_at", "jkyung_sched_end_ms", "jkyung_sched_run_sec",
+          ].forEach((k) => localStorage.removeItem(k));
+        } catch (e) {}
+      }
+
       async function selectAnotherGenerator() {
         closeSettingsModal();
         connectSessionId++;
@@ -7129,7 +7148,12 @@
           } catch (e) {}
         }
         clearSavedDeviceInfo();
+        resetAppSettingsToDefault();
         updateTopBarUI();
+        // 메모리에 남은 설정값·모드까지 한 번에 기본값으로 돌아가도록 앱 화면을 새로 시작
+        setTimeout(function () {
+          try { window.location.reload(); } catch (e) {}
+        }, 200);
       }
 
       // 6. 맨 밑 "앱 종료" 버튼 & 5초 카운트다운 모달 (시동 예약 중일 때는 카운트다운 없이 확인을 눌러야 종료)
@@ -7175,6 +7199,15 @@
         startDiagShownForRun = false;
       }
 
+      function battCondColor(v) {
+        // 연료/오일과 같은 신호등 규칙: 초록(양호) / 노랑(보통) / 빨강(교체필요) - 슬라이더 구간(40%·61%)과 동일
+        if (!v || v < 4.0) return "#34d399";
+        const pct = calcCrankDropPercent(v);
+        if (pct < 40.0) return "#f87171";
+        if (pct < 61.0) return "#fbbf24";
+        return "#34d399";
+      }
+
       function calcCrankDropPercent(v) {
         if (!v || v <= 4.0) return 0.0;
         if (v >= 15.0) return 100.0;
@@ -7198,7 +7231,7 @@
 
         card.classList.remove("is-off");
         valEl.innerText = cleanV.toFixed(1);
-        valEl.style.color = "#34d399";
+        valEl.style.color = battCondColor(cleanV);
         const targetPct = calcCrankDropPercent(cleanV).toFixed(1) + "%";
 
         if (battCondPerfRunning) {
