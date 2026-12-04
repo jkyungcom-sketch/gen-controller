@@ -48,9 +48,9 @@
     return _bleReadyPromise;
   }
 
-  function isKoreaName(name) {
+  function isGmtName(name) {
     if (!name) return false;
-    return String(name).trim().toLowerCase().indexOf("korea") === 0;
+    return String(name).trim().toLowerCase().indexOf("gmt-") === 0;
   }
 
   function getSavedId() {
@@ -261,7 +261,7 @@
   function BleDevice(devId, devName) {
     var self = this;
     this.id = devId;
-    this.name = devName || "korea0000";
+    this.name = devName || "GMT-0000";
     this._listeners = {};
     this._discHandle = null;
     _activeDevices[devId] = this;
@@ -346,13 +346,13 @@
   };
 
   // 한글 발전기 선택 모달창 (주변 BLE 실시간 스캔 + 폰 등록 블루투스 동시 탐색)
-  function openKoreaDevicePickerModal(BLE) {
+  function openGmtDevicePickerModal(BLE) {
     return new Promise(function (resolve, reject) {
-      var old = document.getElementById("__koreaBlePickerModal");
+      var old = document.getElementById("__gmtBlePickerModal");
       if (old && old.parentNode) old.parentNode.removeChild(old);
 
       var overlay = document.createElement("div");
-      overlay.id = "__koreaBlePickerModal";
+      overlay.id = "__gmtBlePickerModal";
       overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;z-index:99999;padding:18px;";
 
       var box = document.createElement("div");
@@ -364,14 +364,14 @@
 
       var sub = document.createElement("div");
       sub.style.cssText = "font-size:12.5px;color:#94a3b8;margin-bottom:12px;line-height:1.4;";
-      sub.textContent = "아래 목록에서 발전기 이름(korea...)을 터치하면 비밀번호 4자리 입력창이 열립니다.";
+      sub.textContent = "아래 목록에서 발전기 이름(GMT-...)을 터치하면 비밀번호 4자리 입력창이 열립니다.";
 
       var listWrap = document.createElement("div");
       listWrap.style.cssText = "display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;margin-bottom:14px;padding:4px 0;";
 
       var emptyMsg = document.createElement("div");
       emptyMsg.style.cssText = "text-align:center;padding:24px 10px;color:#cbd5e1;font-size:13.5px;background:#0b1120;border-radius:12px;border:1px dashed #334155;";
-      emptyMsg.innerHTML = "🔍 주변의 <b>korea</b> 발전기를 찾고 있습니다...<br><span style='font-size:11.5px;color:#64748b'>(발전기 전원이 켜져 있는지 확인하세요)</span>";
+      emptyMsg.innerHTML = "🔍 주변의 <b>GMT-</b> 발전기를 찾고 있습니다...<br><span style='font-size:11.5px;color:#64748b'>(발전기 전원이 켜져 있는지 확인하세요)</span>";
       listWrap.appendChild(emptyMsg);
 
       var btnRow = document.createElement("div");
@@ -427,9 +427,9 @@
 
       function addCandidate(id, name, sourceLabel) {
         if (closed || !id) return;
-        var cleanNm = String(name || "korea0000").trim();
+        var cleanNm = String(name || "GMT-0000").trim();
         if (foundMap[id]) {
-          if (cleanNm && cleanNm !== "korea0000" && foundMap[id].name === "korea0000") {
+          if (cleanNm && cleanNm !== "GMT-0000" && foundMap[id].name === "GMT-0000") {
             foundMap[id].name = cleanNm;
             foundMap[id].btnNameEl.textContent = "⚡ " + cleanNm;
           }
@@ -488,7 +488,7 @@
         var statEl = document.getElementById("__bleScanStat");
         if (statEl) statEl.textContent = "주변 스캔 중...";
 
-        // 1) 폰 블루투스에 등록/연결된 korea 기기 조회
+        // 1) 폰 블루투스에 등록/연결된 GMT- 기기 조회
         var pConn = (typeof BLE.getConnectedDevices === "function")
           ? BLE.getConnectedDevices({ services: [SERVICE_UUID] }).catch(function () { return { devices: [] }; })
           : Promise.resolve({ devices: [] });
@@ -504,7 +504,7 @@
             var d = all[i];
             var id = d && (d.deviceId || d.id);
             var nm = d && d.name;
-            if (id && isKoreaName(nm)) {
+            if (id && isGmtName(nm)) {
               addCandidate(id, nm, "블루투스 기기");
             }
           }
@@ -526,8 +526,8 @@
                 var lu = String(u).toLowerCase();
                 return lu.indexOf("12345678") >= 0 || lu.indexOf("ffe0") >= 0;
               });
-              if (id && (isKoreaName(nm) || hasGenUuid)) {
-                addCandidate(id, nm || "korea0000", "실시간 신호");
+              if (id && (isGmtName(nm) || hasGenUuid)) {
+                addCandidate(id, nm || "GMT-0000", "실시간 신호");
               }
             });
           }).then(function (h) {
@@ -589,7 +589,7 @@
     },
     requestDevice: function () {
       return getReadyBle().then(function (BLE) {
-        return openKoreaDevicePickerModal(BLE);
+        return openGmtDevicePickerModal(BLE);
       });
     }
   };
