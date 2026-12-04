@@ -3392,6 +3392,17 @@
               <div id="weatherTmrRain" class="weather-tmr-rain">강수 --%</div>
             </div>
           </div>
+          <div class="weather-tomorrow-card">
+            <div class="weather-tmr-left">
+              <span class="weather-tmr-tag">모레</span>
+              <span id="weatherDay3Icon" class="weather-tmr-icon">🌤️</span>
+              <span id="weatherDay3Desc" class="weather-tmr-desc">불러오는 중</span>
+            </div>
+            <div class="weather-tmr-right">
+              <div id="weatherDay3MinMax" class="weather-tmr-temp">--° / --°</div>
+              <div id="weatherDay3Rain" class="weather-tmr-rain">강수 --%</div>
+            </div>
+          </div>
 
         </div>
       </div>
@@ -3715,6 +3726,18 @@
       // 실측 텔레메트리 값
       let curAcVolt = 0.0;
       let curAcFreq = 0.0;
+      // [12/04] 주파수 계기판 5샘플 중앙값 필터 (구 ESP 4대 단발 64Hz 스파이크 제거 + 신 ESP 이중 둔화 없음)
+      let freqMedBuf = [];
+      function pushStableFreq(rawHz) {
+        if (!isFinite(rawHz) || rawHz < 5.0) {
+          freqMedBuf = [];
+          return (isFinite(rawHz) && rawHz > 0) ? rawHz : 0.0;
+        }
+        freqMedBuf.push(rawHz);
+        if (freqMedBuf.length > 5) freqMedBuf.shift();
+        const sorted = freqMedBuf.slice().sort((a, b) => a - b);
+        return sorted[Math.floor(sorted.length / 2)];
+      }
       let curDcBatt = 0.0;
       let curEspRunSec = 0;
       let hasEspRunField = false;
@@ -5398,6 +5421,7 @@
         rxLineBuf = "";
         curAcVolt = 0;
         curAcFreq = 0;
+        freqMedBuf = [];
         curDcBatt = 0;
         curEspRunSec = 0;
         hasEspRunField = false;
@@ -5610,7 +5634,7 @@
           const parts = msg.substring(3).split(",");
           if (parts.length >= 6) {
             curAcVolt = parseFloat(parts[0]) || 0;
-            curAcFreq = parseFloat(parts[1]) || 0;
+            curAcFreq = pushStableFreq(parseFloat(parts[1]) || 0);
             curDcBatt = parseFloat(parts[2]) || 0;
             curEspCharging = parseInt(parts[3], 10) === 1;
             hasEspChargeField = true;
@@ -5693,7 +5717,7 @@
           try {
             const data = JSON.parse(msg);
             if (data.acV !== undefined) curAcVolt = parseFloat(data.acV) || 0;
-            if (data.acF !== undefined) curAcFreq = parseFloat(data.acF) || 0;
+            if (data.acF !== undefined) curAcFreq = pushStableFreq(parseFloat(data.acF) || 0);
             if (data.dcV !== undefined) curDcBatt = parseFloat(data.dcV) || 0;
             updateConditionUI();
           } catch (e) {}
@@ -7100,6 +7124,7 @@
         isConnecting = false;
         curAcVolt = 0;
         curAcFreq = 0;
+        freqMedBuf = [];
         curDcBatt = 0;
         curEspRunSec = 0;
         hasEspRunField = false;
@@ -7761,7 +7786,7 @@
             var a = ensureWeatherAudio();
             a.muted = false;
             a.volume = 1.0;
-            a.src = "https://gen.138.2.30.11.sslip.io/weather_tts?v=4&text=" + encodeURIComponent(text.slice(0, 280));
+            a.src = "https://gen.138.2.30.11.sslip.io/weather_tts?v=5&text=" + encodeURIComponent(text.slice(0, 400));
             a.onerror = function () { speakFallbackTts(text); };
             var p = a.play();
             if (p && typeof p.catch === "function") {
@@ -7840,7 +7865,7 @@
             "&longitude=" + encodeURIComponent(lon) +
             "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m" +
             "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-            "&timezone=Asia%2FSeoul&forecast_days=2";
+            "&timezone=Asia%2FSeoul&forecast_days=3";
           return fetch(url).then(function (r) {
             if (!r.ok) throw new Error("meteo");
             return r.json();
@@ -7887,6 +7912,14 @@
           if (elTmrDesc && data.tmr) elTmrDesc.innerText = data.tmr.desc;
           if (elTmrMM && data.tmr) elTmrMM.innerText = Math.round(data.tmr.tmin) + "° / " + Math.round(data.tmr.tmax) + "°";
           if (elTmrRain && data.tmr) elTmrRain.innerText = "강수 " + data.tmr.rainProb + "%";
+          var elD3Icon = document.getElementById("weatherDay3Icon");
+          var elD3Desc = document.getElementById("weatherDay3Desc");
+          var elD3MM = document.getElementById("weatherDay3MinMax");
+          var elD3Rain = document.getElementById("weatherDay3Rain");
+          if (elD3Icon && data.day3) elD3Icon.innerText = data.day3.icon;
+          if (elD3Desc && data.day3) elD3Desc.innerText = data.day3.desc;
+          if (elD3MM && data.day3) elD3MM.innerText = Math.round(data.day3.tmin) + "° / " + Math.round(data.day3.tmax) + "°";
+          if (elD3Rain && data.day3) elD3Rain.innerText = "강수 " + data.day3.rainProb + "%";
           if (elSt) elSt.innerText = data.timeStr;
         }
 
@@ -7946,21 +7979,53 @@
                     ? Math.round(Number(daily.precipitation_probability_max[1])) : 0;
                   tmr = { icon: tw.icon, desc: tw.text, tmin: tTmin, tmax: tTmax, rainProb: tRain };
                 }
+                var day3 = null;
+                if (daily.temperature_2m_max && daily.temperature_2m_max.length >= 3) {
+                  var d3w = wmoToKo(daily.weather_code ? daily.weather_code[2] : cur.weather_code);
+                  var d3Tmax = Number(daily.temperature_2m_max[2]);
+                  var d3Tmin = Number(daily.temperature_2m_min[2]);
+                  var d3Rain = (daily.precipitation_probability_max && daily.precipitation_probability_max[2] !== undefined)
+                    ? Math.round(Number(daily.precipitation_probability_max[2])) : 0;
+                  day3 = { icon: d3w.icon, desc: d3w.text, tmin: d3Tmin, tmax: d3Tmax, rainProb: d3Rain };
+                }
 
-                var speech = "현재 " + place + " 날씨는 " + w.text + ", 기온은 " + fmtTempSpeech(temp) + "입니다. " +
-                  "오늘 최저 " + fmtTempSpeech(tmin) + ", 최고 " + fmtTempSpeech(tmax) + "이며, " +
-                  (rainProb >= 30 ? "강수 확률은 " + rainProb + "퍼센트입니다." : "큰 비 소식은 없습니다.");
+                function wmoToNatural(t) {
+                  if (t === "맑음") return "맑고";
+                  if (t === "대체로 맑음") return "대체로 맑고";
+                  if (t === "구름 조금") return "구름이 조금 끼어 있고";
+                  if (t === "흐림") return "흐리고";
+                  if (t === "안개") return "안개가 끼어 있고";
+                  if (t === "이슬비") return "이슬비가 내리고 있고";
+                  if (t === "비") return "비가 내리고 있고";
+                  if (t === "눈") return "눈이 내리고 있고";
+                  if (t === "소나기") return "소나기가 내리고 있고";
+                  if (t === "천둥번개") return "천둥번개가 치고 있고";
+                  return t + " 상태이고";
+                }
+                var speech = "안녕하세요, 지금 " + place + " 날씨 전해드릴게요. " +
+                  "현재 하늘은 " + wmoToNatural(w.text) + ", 기온은 " + fmtTempSpeech(temp) + "예요. " +
+                  "오늘은 최저 " + fmtTempSpeech(tmin) + "에서 최고 " + fmtTempSpeech(tmax) + "까지 오르겠고, " +
+                  (rainProb >= 60 ? "비 소식이 있으니 강수 확률 " + rainProb + "퍼센트, 우산 챙기시는 게 좋겠어요." :
+                   rainProb >= 30 ? "강수 확률은 " + rainProb + "퍼센트로 약한 비 가능성이 있어요." :
+                   "큰 비 소식은 없어요.");
                 if (tmr) {
-                  speech += " 내일은 " + tmr.desc + ", 최저 " + fmtTempSpeech(tmr.tmin) + ", 최고 " + fmtTempSpeech(tmr.tmax) + "이며, " +
-                    (tmr.rainProb >= 30 ? "강수 확률은 " + tmr.rainProb + "퍼센트입니다." : "큰 비 소식은 없습니다.");
+                  speech += " 내일은 " + tmr.desc + " 가운데 최저 " + fmtTempSpeech(tmr.tmin) + ", 최고 " + fmtTempSpeech(tmr.tmax) + "로 예상되고, " +
+                    (tmr.rainProb >= 30 ? "강수 확률은 " + tmr.rainProb + "퍼센트예요." : "대체로 무난하겠어요.");
+                }
+                if (day3) {
+                  speech += " 모레는 " + day3.desc + "에 최저 " + fmtTempSpeech(day3.tmin) + ", 최고 " + fmtTempSpeech(day3.tmax) + "이며, " +
+                    (day3.rainProb >= 30 ? "강수 확률은 " + day3.rainProb + "퍼센트예요." : "큰 비 소식은 없겠어요.");
                 }
                 if (temp <= 5) {
-                  speech += " 기온이 낮습니다. 예열 시간을 넉넉히 두고 시동하세요.";
+                  speech += " 날이 쌀쌀하니까 예열 시간을 넉넉히 두고 시동 걸어주세요.";
                 }
-                speech += " 오빠, 오늘도 안전운전 부탁해요.";
+                speech += " 오늘도 안전한 작업 되세요!";
 
                 weatherCache = {
+                  lat: loc.lat,
+                  lon: loc.lon,
                   tmr: tmr,
+                  day3: day3,
                   ts: Date.now(),
                   place: place,
                   source: loc.source,
