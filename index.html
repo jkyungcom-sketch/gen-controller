@@ -2602,7 +2602,7 @@
               min="0"
               max="4"
               step="0.1"
-              value="1.2"
+              value="1.5"
               tabindex="-1"
             />
           </div>
@@ -2612,7 +2612,7 @@
             onclick="triggerStart()"
             disabled
           >
-            <span id="startBtnText">시동 1.2초</span>
+            <span id="startBtnText">시동 1.5초</span>
           </button>
         </div>
       </div>
@@ -3002,7 +3002,7 @@
           <div id="setBoxStart" class="settings-menu-row" onclick="openSettingItemModal('start')">
             <span class="settings-menu-title">시동 시간</span>
             <div class="settings-menu-right">
-              <span id="setStartVal" class="settings-menu-val">1.2초</span>
+              <span id="setStartVal" class="settings-menu-val">1.5초</span>
               <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openSettingItemModal('start')">설정</button>
             </div>
           </div>
@@ -3132,23 +3132,63 @@
           장비 변경
         </div>
         <div
+          id="changeGenMsg"
           style="
-            font-size: 1.12rem;
+            font-size: 1.08rem;
             font-weight: 800;
-            line-height: 1.6;
+            line-height: 1.55;
             color: #f8fafc;
             word-break: keep-all;
-            margin: 6px 0 4px;
+            margin: 6px 0 6px;
           "
         >
           다른 발전기에 연결하시겠습니까?
         </div>
-        <div class="pin-btn-row">
+        <div
+          id="changeGenSub"
+          style="
+            font-size: 0.86rem;
+            font-weight: 600;
+            line-height: 1.45;
+            color: #94a3b8;
+            word-break: keep-all;
+            margin-bottom: 10px;
+          "
+        >
+          모든 설정이 초기화되고 앱이 종료됩니다.
+        </div>
+        <div id="changeGenBtnNormal" class="pin-btn-row">
           <button type="button" class="btn-modal-cancel" onclick="closeChangeGenModal()">
             취소
           </button>
-          <button type="button" class="btn-modal-confirm" onclick="confirmChangeGenModal()">
+          <button type="button" class="btn-modal-confirm" onclick="confirmChangeGenModal(false)">
             확인
+          </button>
+        </div>
+        <div id="changeGenBtnReserve" style="display: none; flex-direction: column; gap: 10px; margin-top: 12px">
+          <button
+            type="button"
+            class="btn-modal-confirm"
+            style="width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: #fff"
+            onclick="confirmChangeGenModal(false)"
+          >
+            예약 유지합니다
+          </button>
+          <button
+            type="button"
+            class="btn-modal-confirm"
+            style="width: 100%; background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff"
+            onclick="confirmChangeGenModal(true)"
+          >
+            예약 취소합니다
+          </button>
+          <button
+            type="button"
+            class="btn-modal-cancel"
+            style="width: 100%; margin-top: 2px"
+            onclick="closeChangeGenModal()"
+          >
+            돌아가기
           </button>
         </div>
       </div>
@@ -3624,14 +3664,14 @@
       let packetCsSeen = false;    // 체크섬 붙은 패킷을 한 번이라도 받으면 이후엔 체크섬 필수(엄격 모드)
       let rxLineBuf = "";          // BLE 조각 패킷(MTU 분할) 줄 단위 재조립 버퍼
 
-      // 기본 설정값: 예열 10초(1~15초), 시동 1.2초(0.5~4.0초) - 범위 밖 값은 자동으로 최소/최대값으로 맞춤
+      // 기본 설정값: 예열 10초(1~15초), 시동 1.5초(0.5~4.0초) - 범위 밖 값은 자동으로 최소/최대값으로 맞춤
       let rawSavedPreheat = parseFloat(localStorage.getItem(STORAGE_KEY_PREHEAT));
       let rawSavedStart = parseFloat(localStorage.getItem(STORAGE_KEY_START));
       let savedPreheatSec = isNaN(rawSavedPreheat)
         ? 10.0
         : Math.max(1.0, Math.min(15.0, rawSavedPreheat));
       let savedStartSec = isNaN(rawSavedStart)
-        ? 1.2
+        ? 1.5
         : Math.max(0.5, Math.min(4.0, rawSavedStart));
       // 비상 정지(100V이하 정지, 초): 기본값 0(설정 목록: 없음 / 팝업: 정지 안함), 설정 범위 60~3600(1분~1시간)
       let rawSavedNoAc = parseInt(localStorage.getItem(STORAGE_KEY_NOAC), 10);
@@ -6780,7 +6820,7 @@
         start: {
           title: "시동 시간",
           desc: "스타터 모터(시동) 작동 시간을 설정합니다.",
-          defaultVal: 1.2,
+          defaultVal: 1.5,
           min: 0.5,
           max: 4.0,
           step: 0.1,
@@ -6791,7 +6831,7 @@
           applyAndSend: async (rawVal) => {
             const prev = savedStartSec;
             const num = parseFloat(rawVal);
-            const next = isNaN(num) ? 1.2 : Math.round(Math.max(0.5, Math.min(4.0, num)) * 10) / 10;
+            const next = isNaN(num) ? 1.5 : Math.round(Math.max(0.5, Math.min(4.0, num)) * 10) / 10;
             if (Math.round(next * 10) === Math.round(prev * 10)) return true;
             savedStartSec = next;
             localStorage.setItem(STORAGE_KEY_START, String(savedStartSec));
@@ -7082,6 +7122,28 @@
 
       function openChangeGenModal() {
         const modal = document.getElementById("changeGenModal");
+        const msgEl = document.getElementById("changeGenMsg");
+        const subEl = document.getElementById("changeGenSub");
+        const normalRow = document.getElementById("changeGenBtnNormal");
+        const resRow = document.getElementById("changeGenBtnReserve");
+        const hasRes = !!(isConnected && (schedStartRemainSec > 0 || reserveRemainSeconds > 0));
+        if (hasRes) {
+          if (msgEl) msgEl.innerHTML = "현재 발전기에 예약이 설정되어 있습니다.<br>예약을 취소하시겠습니까?";
+          if (subEl) {
+            subEl.innerText = "선택 후 설정이 초기화되고 앱이 종료됩니다.";
+            subEl.style.color = "#fbbf24";
+          }
+          if (normalRow) normalRow.style.display = "none";
+          if (resRow) resRow.style.display = "flex";
+        } else {
+          if (msgEl) msgEl.innerHTML = "다른 발전기에 연결하시겠습니까?";
+          if (subEl) {
+            subEl.innerText = "모든 설정이 초기화되고 앱이 종료됩니다.";
+            subEl.style.color = "#94a3b8";
+          }
+          if (normalRow) normalRow.style.display = "flex";
+          if (resRow) resRow.style.display = "none";
+        }
         if (modal) modal.classList.add("show");
       }
 
@@ -7090,9 +7152,9 @@
         if (modal) modal.classList.remove("show");
       }
 
-      async function confirmChangeGenModal() {
+      async function confirmChangeGenModal(cancelReservations = false) {
         closeChangeGenModal();
-        await selectAnotherGenerator();
+        await selectAnotherGenerator(!!cancelReservations);
       }
 
       // [12/03] 다른 발전기 선택 시: 앱에 저장된 모든 설정을 기본값으로 되돌림 (UI 모드 → 기본모드, 운행 기록은 유지)
@@ -7107,10 +7169,22 @@
         } catch (e) {}
       }
 
-      async function selectAnotherGenerator() {
+      async function selectAnotherGenerator(cancelReservations = false) {
         closeSettingsModal();
+
+        // [12/20] 사용자가 "예약 취소합니다"를 선택한 경우, 연결 해제 전 ESP32로 예약 취소 명령 먼저 전송
+        if (cancelReservations && isConnected && bleChar) {
+          try {
+            if (schedStartRemainSec > 0) {
+              await sendBleCmd("SCHED_0_0");
+            }
+            if (reserveRemainSeconds > 0) {
+              await sendBleCmd("OFF_ADD_0");
+            }
+          } catch (e) {}
+        }
+
         connectSessionId++;
-        clearSavedDeviceInfo();
 
         if (autoReconnectTimer) {
           clearTimeout(autoReconnectTimer);
@@ -7167,18 +7241,19 @@
             }
           } catch (e) {}
         }
+        // [12/20] BLE 완전 해제 후 기기/설정 초기화하고, WebView reload(BLE 먹통 유발) 대신 앱을 깔끔하게 종료
         if (typeof window.__bleNativeReset === "function") {
           try {
-            await window.__bleNativeReset();
+            await Promise.race([
+              Promise.resolve(window.__bleNativeReset()).catch(() => {}),
+              new Promise((r) => setTimeout(r, 400)),
+            ]);
           } catch (e) {}
         }
         clearSavedDeviceInfo();
         resetAppSettingsToDefault();
         updateTopBarUI();
-        // 메모리에 남은 설정값·모드까지 한 번에 기본값으로 돌아가도록 앱 화면을 새로 시작
-        setTimeout(function () {
-          try { window.location.reload(); } catch (e) {}
-        }, 200);
+        setTimeout(finishAppClose, 150);
       }
 
       // 6. 맨 밑 "앱 종료" 버튼 & 5초 카운트다운 모달 (시동 예약 중일 때는 카운트다운 없이 확인을 눌러야 종료)
