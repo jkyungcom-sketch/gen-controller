@@ -425,13 +425,36 @@
           });
       }
 
-      function addCandidate(id, name, sourceLabel) {
+      function formatSignalBadge(rssi) {
+        var n = Number(rssi);
+        if (!isFinite(n) || n >= 0 || n <= -120) return null;
+        var m = Math.max(1, Math.min(30, Math.round(30 - ((-40 - n) / 55) * 29)));
+        var color = (m >= 20) ? "#34d399" : (m >= 16 ? "#fbbf24" : "#f87171");
+        var bg = (m >= 20) ? "rgba(16,185,129,0.18)" : (m >= 16 ? "rgba(251,191,36,0.18)" : "rgba(239,68,68,0.22)");
+        return { text: m + "m", color: color, bg: bg };
+      }
+
+      function applySignalBadge(el, rssi) {
+        if (!el) return;
+        var info = formatSignalBadge(rssi);
+        if (!info) return;
+        el.textContent = info.text;
+        el.style.color = info.color;
+        el.style.background = info.bg;
+        el.style.border = "1px solid " + info.color;
+        el.style.display = "inline-block";
+      }
+
+      function addCandidate(id, name, sourceLabel, rssi) {
         if (closed || !id) return;
         var cleanNm = String(name || "GMT-0000").trim();
         if (foundMap[id]) {
           if (cleanNm && cleanNm !== "GMT-0000" && foundMap[id].name === "GMT-0000") {
             foundMap[id].name = cleanNm;
             foundMap[id].btnNameEl.textContent = "⚡ " + cleanNm;
+          }
+          if (rssi !== undefined && rssi !== null) {
+            applySignalBadge(foundMap[id].sigEl, rssi);
           }
           return;
         }
@@ -445,15 +468,22 @@
         itemBtn.style.cssText = "width:100%;padding:14px;border-radius:12px;border:1px solid " + (isCurrent ? "#10b981" : "#3b82f6") + ";background:" + (isCurrent ? "rgba(16,185,129,0.15)" : "#0b1120") + ";color:#f8fafc;display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left;";
 
         var leftDiv = document.createElement("div");
-        var nameEl = document.createElement("div");
+        var nameRow = document.createElement("div");
+        nameRow.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;";
+        var nameEl = document.createElement("span");
         nameEl.style.cssText = "font-size:15.5px;font-weight:800;color:#fff;";
         nameEl.textContent = "⚡ " + cleanNm;
+        var sigEl = document.createElement("span");
+        sigEl.style.cssText = "display:none;padding:2px 7px;border-radius:6px;font-size:12px;font-weight:800;line-height:1.2;";
+        applySignalBadge(sigEl, rssi);
+        nameRow.appendChild(nameEl);
+        nameRow.appendChild(sigEl);
 
         var metaEl = document.createElement("div");
         metaEl.style.cssText = "font-size:11.5px;color:#94a3b8;margin-top:3px;";
         metaEl.textContent = sourceLabel + " · " + id + (isCurrent ? " (최근 연결)" : "");
 
-        leftDiv.appendChild(nameEl);
+        leftDiv.appendChild(nameRow);
         leftDiv.appendChild(metaEl);
 
         var rightBadge = document.createElement("span");
@@ -480,7 +510,7 @@
           });
         });
 
-        foundMap[id] = { id: id, name: cleanNm, btnNameEl: nameEl };
+        foundMap[id] = { id: id, name: cleanNm, btnNameEl: nameEl, sigEl: sigEl };
         listWrap.appendChild(itemBtn);
       }
 
@@ -527,7 +557,7 @@
                 return lu.indexOf("12345678") >= 0 || lu.indexOf("ffe0") >= 0;
               });
               if (id && (isGmtName(nm) || hasGenUuid)) {
-                addCandidate(id, nm || "GMT-0000", "실시간 신호");
+                addCandidate(id, nm || "GMT-0000", "실시간 신호", res.rssi);
               }
             });
           }).then(function (h) {
