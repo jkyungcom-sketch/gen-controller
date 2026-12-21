@@ -2602,7 +2602,7 @@
               min="0"
               max="4"
               step="0.1"
-              value="1.5"
+              value="1.8"
               tabindex="-1"
             />
           </div>
@@ -2612,7 +2612,7 @@
             onclick="triggerStart()"
             disabled
           >
-            <span id="startBtnText">시동 1.5초</span>
+            <span id="startBtnText">시동 1.8초</span>
           </button>
         </div>
       </div>
@@ -3002,7 +3002,7 @@
           <div id="setBoxStart" class="settings-menu-row" onclick="openSettingItemModal('start')">
             <span class="settings-menu-title">시동 시간</span>
             <div class="settings-menu-right">
-              <span id="setStartVal" class="settings-menu-val">1.5초</span>
+              <span id="setStartVal" class="settings-menu-val">1.8초</span>
               <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openSettingItemModal('start')">설정</button>
             </div>
           </div>
@@ -3664,14 +3664,14 @@
       let packetCsSeen = false;    // 체크섬 붙은 패킷을 한 번이라도 받으면 이후엔 체크섬 필수(엄격 모드)
       let rxLineBuf = "";          // BLE 조각 패킷(MTU 분할) 줄 단위 재조립 버퍼
 
-      // 기본 설정값: 예열 10초(1~15초), 시동 1.5초(0.5~4.0초) - 범위 밖 값은 자동으로 최소/최대값으로 맞춤
+      // 기본 설정값: 예열 10초(1~15초), 시동 1.8초(0.5~4.0초) - 범위 밖 값은 자동으로 최소/최대값으로 맞춤
       let rawSavedPreheat = parseFloat(localStorage.getItem(STORAGE_KEY_PREHEAT));
       let rawSavedStart = parseFloat(localStorage.getItem(STORAGE_KEY_START));
       let savedPreheatSec = isNaN(rawSavedPreheat)
         ? 10.0
         : Math.max(1.0, Math.min(15.0, rawSavedPreheat));
       let savedStartSec = isNaN(rawSavedStart)
-        ? 1.5
+        ? 1.8
         : Math.max(0.5, Math.min(4.0, rawSavedStart));
       // 비상 정지(100V이하 정지, 초): 기본값 0(설정 목록: 없음 / 팝업: 정지 안함), 설정 범위 60~3600(1분~1시간)
       let rawSavedNoAc = parseInt(localStorage.getItem(STORAGE_KEY_NOAC), 10);
@@ -6820,7 +6820,7 @@
         start: {
           title: "시동 시간",
           desc: "스타터 모터(시동) 작동 시간을 설정합니다.",
-          defaultVal: 1.5,
+          defaultVal: 1.8,
           min: 0.5,
           max: 4.0,
           step: 0.1,
@@ -6831,7 +6831,7 @@
           applyAndSend: async (rawVal) => {
             const prev = savedStartSec;
             const num = parseFloat(rawVal);
-            const next = isNaN(num) ? 1.5 : Math.round(Math.max(0.5, Math.min(4.0, num)) * 10) / 10;
+            const next = isNaN(num) ? 1.8 : Math.round(Math.max(0.5, Math.min(4.0, num)) * 10) / 10;
             if (Math.round(next * 10) === Math.round(prev * 10)) return true;
             savedStartSec = next;
             localStorage.setItem(STORAGE_KEY_START, String(savedStartSec));
@@ -7141,7 +7141,7 @@
             subEl.innerText = "모든 설정이 초기화되고 앱이 종료됩니다.";
             subEl.style.color = "#94a3b8";
           }
-          if (normalRow) normalRow.style.display = "flex";
+          if (normalRow) normalRow.style.display = "grid";
           if (resRow) resRow.style.display = "none";
         }
         if (modal) modal.classList.add("show");
