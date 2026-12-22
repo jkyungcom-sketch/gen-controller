@@ -5136,7 +5136,27 @@
         }
       });
 
+      // ★ [12/22] 화면 꺼짐 방지 (웹/크롬용 Screen Wake Lock — 부하 0%, APK는 MainActivity FLAG_KEEP_SCREEN_ON 병행)
+      let _screenWakeLock = null;
+      async function requestScreenWakeLock() {
+        try {
+          if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+          if (_screenWakeLock && !_screenWakeLock.released) return;
+          _screenWakeLock = await navigator.wakeLock.request("screen");
+          _screenWakeLock.addEventListener("release", () => {
+            _screenWakeLock = null;
+          });
+        } catch (e) {}
+      }
+      requestScreenWakeLock();
+      document.addEventListener("pointerdown", () => {
+        requestScreenWakeLock();
+      }, { passive: true });
+
       document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          requestScreenWakeLock();
+        }
         if (
           document.visibilityState === "visible" &&
           !isConnected &&
