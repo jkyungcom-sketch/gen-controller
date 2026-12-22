@@ -5,7 +5,6 @@ import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.WindowManager;
 import android.util.Log;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -34,8 +33,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // 앱 실행 중 화면 꺼짐 방지 (OS 창 플래그: 부하 0%, 백그라운드/종료 시 자동 해제)
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // 화면 유지는 앱(JS)이 AndroidWifiBridge.setKeepScreenOn() 으로 연결·운전 중에만 켜고 30분 무터치 시 해제한다.
 
         try {
             WebView wv = getBridge().getWebView();
