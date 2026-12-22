@@ -5198,6 +5198,14 @@
       }, { passive: true });
 
       document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          // ★ [12/22] 백그라운드에서는 미연결 무한 재연결 일시 정지 (안드로이드 BLE 스택 오염·배터리 소모 차단)
+          if (!isConnected && autoReconnectTimer) {
+            clearTimeout(autoReconnectTimer);
+            autoReconnectTimer = null;
+          }
+          return;
+        }
         if (document.visibilityState === "visible") {
           applyKeepAwake();
         }
@@ -5207,7 +5215,26 @@
           !sysLocked &&
           getSavedDeviceName()
         ) {
-          scheduleAutoReconnect();
+          // ★ [12/22] 장시간 백그라운드 복귀 시 굳어 있던 좀비 연결 시도 강제 해제 + 네이티브 GATT 정리 후 즉시 재연결
+          connectSessionId++;
+          const resumeSession = connectSessionId;
+          isConnecting = false;
+          if (autoReconnectTimer) {
+            clearTimeout(autoReconnectTimer);
+            autoReconnectTimer = null;
+          }
+          const resetP =
+            typeof window.__bleNativeReset === "function"
+              ? Promise.race([
+                  Promise.resolve().then(() => window.__bleNativeReset()).catch(() => {}),
+                  new Promise((r) => setTimeout(r, 500)),
+                ])
+              : Promise.resolve();
+          resetP.then(() => {
+            if (resumeSession !== connectSessionId || isConnected || sysLocked) return;
+            if (document.visibilityState !== "visible") return;
+            tryAutoConnectSavedDevice();
+          });
         }
       });
 
@@ -5298,12 +5325,17 @@
       function scheduleAutoReconnect() {
         if (sysLocked) return;
         if (autoReconnectTimer) clearTimeout(autoReconnectTimer);
+        if (document.visibilityState === "hidden") {
+          autoReconnectTimer = null;
+          return;
+        }
         const savedName = getSavedDeviceName();
         if (!savedName) return;
         const scheduledSession = connectSessionId;
 
         autoReconnectTimer = setTimeout(async () => {
           if (scheduledSession !== connectSessionId) return;
+          if (document.visibilityState === "hidden") return;
           if (isConnected || isConnecting || sysLocked) return;
           tryAutoConnectSavedDevice();
         }, 2200);
@@ -5465,7 +5497,12 @@
           );
           bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
 
-          const server = await bleDevice.gatt.connect();
+          const server = await Promise.race([
+            bleDevice.gatt.connect(),
+            new Promise((_, rej) =>
+              setTimeout(() => rej(new Error("GATT connect timeout")), 12000)
+            ),
+          ]);
           if (sessionToken !== connectSessionId) {
             try {
               device.gatt.disconnect();
