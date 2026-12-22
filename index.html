@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 스마트 발전기 리모컨 앱 20번 (앱 20 · ESP32 20 · 마스터 설계도 20): 크랭킹 15초 휴지 동기화 / 운전·주파수·충전 판정 노이즈 내성 강화 / 음성안내·시동예약 버튼 방식 -->
+<!-- 스마트 발전기 리모컨 앱 v2 (앱 2 · ESP32 2 · 마스터 설계도 2 · 2026-12-22): 크랭킹 15초 휴지 동기화 / 운전·주파수·충전 판정 노이즈 내성 강화 / 음성안내·시동예약 버튼 방식 -->
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
@@ -5136,26 +5136,70 @@
         }
       });
 
-      // ★ [12/22] 화면 꺼짐 방지 (웹/크롬용 Screen Wake Lock — 부하 0%, APK는 MainActivity FLAG_KEEP_SCREEN_ON 병행)
+      // ★ [12/22] 화면 유지 정책 (부하 최소·배터리 보호)
+      //   - BLE 연결 중이면 화면 켜짐 유지. 단, '운전·시동 진행·1시간 이내 예약 시동'이 아니고
+      //     마지막 터치 후 30분이 지나면 유지를 해제하고 일반 화면 꺼짐으로 복귀 (밤새 켜짐·발열·번인 방지)
+      //   - APK: AndroidWifiBridge.setKeepScreenOn() (OS 창 플래그) / 웹(/test): Screen Wake Lock API
+      const KEEP_AWAKE_IDLE_MS = 30 * 60 * 1000;
+      let _lastTouchMs = Date.now();
+      let _keepAwakeOn = null;
       let _screenWakeLock = null;
-      async function requestScreenWakeLock() {
+      function _keepAwakeWanted() {
+        if (!isConnected || sysLocked) return false;
+        if (
+          isGeneratorRunning ||
+          isAutoStartActive ||
+          isStartCrankingPhase ||
+          preheatCountdownTimer ||
+          startCountdownTimer ||
+          manualBellTimer ||
+          reserveRemainSeconds > 0 ||
+          (schedStartRemainSec > 0 && schedStartRemainSec <= 3600)
+        ) {
+          return true;
+        }
+        return Date.now() - _lastTouchMs < KEEP_AWAKE_IDLE_MS;
+      }
+      async function _setWebWakeLock(on) {
         try {
-          if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
-          if (_screenWakeLock && !_screenWakeLock.released) return;
-          _screenWakeLock = await navigator.wakeLock.request("screen");
-          _screenWakeLock.addEventListener("release", () => {
+          if (on) {
+            if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+            if (_screenWakeLock && !_screenWakeLock.released) return;
+            _screenWakeLock = await navigator.wakeLock.request("screen");
+            _screenWakeLock.addEventListener("release", () => {
+              _screenWakeLock = null;
+            });
+          } else if (_screenWakeLock) {
+            const w = _screenWakeLock;
             _screenWakeLock = null;
-          });
+            await w.release();
+          }
         } catch (e) {}
       }
-      requestScreenWakeLock();
+      function applyKeepAwake() {
+        const want = _keepAwakeWanted();
+        const br = window.AndroidWifiBridge;
+        if (br && typeof br.setKeepScreenOn === "function") {
+          if (want !== _keepAwakeOn) {
+            try {
+              br.setKeepScreenOn(want);
+            } catch (e) {}
+          }
+        } else {
+          _setWebWakeLock(want);
+        }
+        _keepAwakeOn = want;
+      }
+      applyKeepAwake();
+      setInterval(applyKeepAwake, 30000);
       document.addEventListener("pointerdown", () => {
-        requestScreenWakeLock();
+        _lastTouchMs = Date.now();
+        if (_keepAwakeOn !== true) applyKeepAwake();
       }, { passive: true });
 
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") {
-          requestScreenWakeLock();
+          applyKeepAwake();
         }
         if (
           document.visibilityState === "visible" &&
