@@ -22,6 +22,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 
 import androidx.core.content.ContextCompat;
@@ -737,6 +738,29 @@ public class AndroidWifiBridge {
         } catch (Throwable t) {
             Log.e(TAG, "unbind 실패", t);
         }
+    }
+
+    // ==================================================================
+    // 4-2) setKeepScreenOn — 앱이 연결·운전 중일 때만 화면 꺼짐 방지 (OS 창 플래그, CPU 부하 0)
+    //      앱(JS)이 정책(연결 중·운전 중·30분 무터치 해제)에 따라 true/false 로 호출한다.
+    //      호출이 없거나 실패하면 일반 화면 꺼짐으로 동작(안전한 기본값).
+    // ==================================================================
+    @JavascriptInterface
+    public void setKeepScreenOn(final boolean on) {
+        main.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (on) {
+                        activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    } else {
+                        activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    }
+                } catch (Throwable t) {
+                    Log.e(TAG, "setKeepScreenOn 실패", t);
+                }
+            }
+        });
     }
 
     // ==================================================================
