@@ -3011,7 +3011,7 @@
           <div id="setBoxNoAc" class="settings-menu-row" onclick="openSettingItemModal('noac')">
             <span class="settings-menu-title">비상 정지</span>
             <div class="settings-menu-right">
-              <span id="setNoAcVal" class="settings-menu-val">안함</span>
+              <span id="setNoAcVal" class="settings-menu-val">2분</span>
               <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openSettingItemModal('noac')">설정</button>
             </div>
           </div>
@@ -3097,9 +3097,9 @@
               id="settingItemRange"
               class="modal-range"
               min="1"
-              max="61"
+              max="60"
               step="1"
-              value="60"
+              value="2"
               oninput="onSettingItemRangeInput(this.value)"
             />
             <div class="setting-item-range-ends">
@@ -3673,14 +3673,12 @@
       let savedStartSec = isNaN(rawSavedStart)
         ? 1.8
         : Math.max(0.5, Math.min(4.0, rawSavedStart));
-      // 비상 정지(100V이하 정지, 초): 기본값 0(설정 목록: 없음 / 팝업: 정지 안함), 설정 범위 60~3600(1분~1시간)
+      // 비상 정지(100V이하 정지, 초): 기본값 120(2분), 설정 범위 60~3600(1분~1시간, 무한/안함 없음)
       let rawSavedNoAc = parseInt(localStorage.getItem(STORAGE_KEY_NOAC), 10);
       let savedNoAcSec =
-        isNaN(rawSavedNoAc) || rawSavedNoAc < 0 || rawSavedNoAc > 3600
-          ? 0
-          : rawSavedNoAc === 0
-            ? 0
-            : Math.max(60, Math.min(3600, rawSavedNoAc));
+        isNaN(rawSavedNoAc) || rawSavedNoAc <= 0 || rawSavedNoAc > 3600
+          ? 120
+          : Math.max(60, Math.min(3600, rawSavedNoAc));
 
       // ★ ESP32는 순수 가동 초(정수)와 기름탱크 용량(정수)만 저장하고, 실질적인 소수점/km/남은L 계산은 컴퓨터인 핸드폰이 100% 전담!
       let rawSavedTank = parseInt(localStorage.getItem(STORAGE_KEY_FUEL), 10);
@@ -5688,11 +5686,9 @@
           const v = parseInt(msg.substring(3), 10);
           if (!isNaN(v)) {
             savedNoAcSec =
-              v === 0
-                ? 0
-                : v < 0 || v > 3600
-                  ? 0
-                  : Math.max(60, Math.min(3600, v));
+              v <= 0 || v > 3600
+                ? 120
+                : Math.max(60, Math.min(3600, v));
             localStorage.setItem(STORAGE_KEY_NOAC, String(savedNoAcSec));
             if (typeof refreshSettingsMenuValues === "function") refreshSettingsMenuValues();
           }
@@ -6218,30 +6214,26 @@
         }, 2500);
       }
 
-      // 5. 설정 모달 (한 줄 메뉴 + 전용 전체 팝업: 예열/시동/비상 정지[1분~1시간, 최대 정지 안함·목록 없음]/오일/탱크/연비)
+      // 5. 설정 모달 (한 줄 메뉴 + 전용 전체 팝업: 예열/시동/비상 정지[1분~1시간, 기본 2분, 무한 없음]/오일/탱크/연비)
       function formatNoAcSliderText(sliderVal) {
         const v = parseInt(sliderVal, 10);
-        if (isNaN(v)) return "정지 안함";
-        if (v >= 61) return "정지 안함";
+        if (isNaN(v)) return "2분";
         if (v >= 60) return "1시간";
         return `${Math.max(1, v)}분`;
       }
 
       function formatNoAcMenuText(sec) {
-        if (!sec || sec <= 0) return "안함";
         return formatNoAcSliderText(secToNoAcSliderVal(sec));
       }
 
       function secToNoAcSliderVal(sec) {
-        if (sec === 0) return 61; // 최대값 = 정지 안함(목록: 없음)
-        if (!sec || sec < 0 || sec > 3600) return 61; // 기본값 = 없음(정지 안함)
+        if (!sec || sec <= 0 || sec > 3600) return 2; // 기본값 = 2분
         return Math.max(1, Math.min(60, Math.round(sec / 60)));
       }
 
       function noAcSliderValToSec(sliderVal) {
         const v = parseInt(sliderVal, 10);
-        if (isNaN(v)) return 0;
-        if (v >= 61) return 0; // 정지 안함
+        if (isNaN(v)) return 120;
         return Math.max(1, Math.min(60, v)) * 60;
       }
 
@@ -6954,12 +6946,12 @@
         noac: {
           title: "비상 정지",
           desc: "발전기 전압이 안나오거나 고장시 엔진이 자동 정지합니다.",
-          defaultVal: 61,
+          defaultVal: 2,
           min: 1,
-          max: 61,
+          max: 60,
           step: 1,
           minLbl: "1분",
-          maxLbl: "정지 안함",
+          maxLbl: "1시간",
           getSliderVal: () => secToNoAcSliderVal(savedNoAcSec),
           formatVal: (v) => formatNoAcSliderText(v),
           applyAndSend: async (rawVal) => {
