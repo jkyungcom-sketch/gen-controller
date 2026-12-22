@@ -276,11 +276,34 @@
             self._discHandle = null;
           }
           return p.then(function () {
+            // ★ [12/22] OS GATT 콜백 유실(백그라운드 Doze 행) 방지용 10초 강제 타임아웃 래퍼
+            var connectOnce = function (ms) {
+              return new Promise(function (resolve, reject) {
+                var done = false;
+                var t = setTimeout(function () {
+                  if (done) return;
+                  done = true;
+                  try { BLE.disconnect({ deviceId: self.id }).catch(function () {}); } catch (e) {}
+                  reject(new Error("BLE connect timeout"));
+                }, ms);
+                BLE.connect({ deviceId: self.id, timeout: ms }).then(function (res) {
+                  if (done) return;
+                  done = true;
+                  clearTimeout(t);
+                  resolve(res);
+                }, function (err) {
+                  if (done) return;
+                  done = true;
+                  clearTimeout(t);
+                  reject(err);
+                });
+              });
+            };
             // ★ 자폭 disconnect 없이 바로 connect 시도, 실패 시에만 1회 정리 후 재시도
-            return BLE.connect({ deviceId: self.id }).catch(function () {
+            return connectOnce(10000).catch(function () {
               return BLE.disconnect({ deviceId: self.id }).catch(function () {})
                 .then(function () { return new Promise(function (r) { setTimeout(r, 250); }); })
-                .then(function () { return BLE.connect({ deviceId: self.id }); });
+                .then(function () { return connectOnce(10000); });
             });
           }).then(function () {
             self.gatt.connected = true;
