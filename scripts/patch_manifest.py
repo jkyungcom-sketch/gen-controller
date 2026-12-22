@@ -85,6 +85,20 @@ if "usesCleartextTraffic" not in s:
                   '<application android:usesCleartextTraffic="true"', 1)
     added.append("usesCleartextTraffic=true")
 
+# ③-2 앱 삭제 후 재설치 시 Google Auto Backup 으로 이전 localStorage 가 복원되는 현상 차단
+if re.search(r'android:allowBackup="[^"]*"', s):
+    s_new = re.sub(r'android:allowBackup="[^"]*"', 'android:allowBackup="false"', s, count=1)
+    if s_new != s:
+        s = s_new
+        added.append("allowBackup=false")
+else:
+    s = s.replace("<application", '<application android:allowBackup="false"', 1)
+    added.append("allowBackup=false")
+
+if "fullBackupContent" not in s:
+    s = s.replace("<application", '<application android:fullBackupContent="false"', 1)
+    added.append("fullBackupContent=false")
+
 open(path, "w", encoding="utf-8").write(s)
 
 print("추가/수정:", ", ".join(added) if added else "(변경 없음 — 이미 완비)")
@@ -106,5 +120,9 @@ for perm in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"):
         print("!! %s 에 maxSdkVersion 이 남아 있음 — Android12+ 스캔 불가" % perm,
               file=sys.stderr)
         sys.exit(1)
+
+if 'android:allowBackup="false"' not in s:
+    print("!! android:allowBackup=false 누락", file=sys.stderr)
+    sys.exit(1)
 
 print("manifest patched ->", path)
