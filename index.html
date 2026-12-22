@@ -4423,7 +4423,7 @@
           startCountdownTimer
         )
           return false;
-        const acDetected = isHzRunningApp || (!hasEspRunField && curAcVolt >= 50);
+        const acDetected = isHzRunningApp || curAcFreq >= 40.0 || (!hasEspRunField && curAcVolt >= 50);
         return !acDetected;
       }
 
@@ -4479,7 +4479,7 @@
           return;
         }
 
-        const acDetected = isHzRunningApp || (!hasEspRunField && curAcVolt >= 50);
+        const acDetected = isHzRunningApp || curAcFreq >= 40.0 || (!hasEspRunField && curAcVolt >= 50);
         if (acDetected) {
           btn.classList.add("is-disabled");
         }
@@ -4913,7 +4913,7 @@
           const acDetected =
             isHzRunningApp || (!hasEspRunField && curAcVolt >= 50) || isAutoStartActive || isGeneratorRunning;
           document.getElementById("btnPreheat").disabled = acDetected;
-          document.getElementById("btnStart").disabled = acDetected;
+          document.getElementById("btnStart").disabled = acDetected || curAcFreq >= 40.0;
           document.getElementById("btnStop").disabled = false;
           syncManualBellButtonUI();
         }
@@ -6072,7 +6072,7 @@
 
       async function triggerStart() {
         if (startCountdownTimer || isAutoStartActive) return;
-        if (isGeneratorRunning || isHzRunningApp || (!hasEspRunField && curAcVolt >= 50)) return;
+        if (isGeneratorRunning || isHzRunningApp || curAcFreq >= 40.0 || (!hasEspRunField && curAcVolt >= 50)) return;
         const fastDuringPreheat = !!preheatCountdownTimer;
         const cmd = fastDuringPreheat ? "CMD_START_FAST" : "CMD_START";
         if (!(await sendBleCmd(cmd))) return;
