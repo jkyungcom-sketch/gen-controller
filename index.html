@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 스마트 발전기 리모컨 앱 v2 (앱 2 · ESP32 2 · 마스터 설계도 2 · 2026-12-22): 크랭킹 15초 휴지 동기화 / 운전·주파수·충전 판정 노이즈 내성 강화 / 음성안내·시동예약 버튼 방식 -->
+<!-- 스마트 발전기 리모컨 앱 v3 (앱 3 · ESP32 3 · 마스터 설계도 3 · 2026-12-22 / v2 이후: 화면 유지 정책형 · 시동 실패 안전 꺼짐 연동): 크랭킹 15초 휴지 동기화 / 운전·주파수·충전 판정 노이즈 내성 강화 / 음성안내·시동예약 버튼 방식 -->
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
@@ -3079,7 +3079,7 @@
             </div>
           </div>
 
-          <div id="settingsVersionFooter" style="text-align: center; font-size: 0.78rem; color: #64748b; padding: 6px 0 2px; letter-spacing: 0.02em;">App v2</div>
+          <div id="settingsVersionFooter" style="text-align: center; font-size: 0.78rem; color: #64748b; padding: 6px 0 2px; letter-spacing: 0.02em;">App v3</div>
         </div>
       </div>
     </div>
@@ -3659,7 +3659,7 @@
       let everConnected = false;   // 한 번이라도 연결된 적 있는지 (끊김 배너 표시용)
       let toastTimer = null;
       let stopRetryTimer = null;   // 엔진 정지 재전송 타이머
-      const APP_VERSION = "v2";
+      const APP_VERSION = "v3";
       let curEspFwVersion = "";
       let packetCsSeen = false;    // 체크섬 붙은 패킷을 한 번이라도 받으면 이후엔 체크섬 필수(엄격 모드)
       let rxLineBuf = "";          // BLE 조각 패킷(MTU 분할) 줄 단위 재조립 버퍼
