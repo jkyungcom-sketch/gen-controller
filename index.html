@@ -4556,6 +4556,7 @@
           isGeneratorRunning ||
           isAutoStartActive ||
           isHzRunningApp ||
+          curAcFreq >= 40.0 ||
           (!hasEspRunField && curAcVolt >= 50)
         ) {
           return;
@@ -5976,13 +5977,19 @@
         }, 80);
       }
 
+      let preheatCmdBusy = false;
       async function triggerPreheat() {
-        if (preheatCountdownTimer || isAutoStartActive) return;
+        if (preheatCmdBusy || preheatCountdownTimer || isAutoStartActive) return;
         if (isGeneratorRunning || isHzRunningApp || (!hasEspRunField && curAcVolt >= 50)) return;
-        if (!(await sendBleCmd("CMD_PREHEAT"))) return;
-        if (manualBellTimer) stopManualBellCountdown();
-        startPreheatVisualCountdown();
-        updateHero();
+        preheatCmdBusy = true;
+        try {
+          if (!(await sendBleCmd("CMD_PREHEAT"))) return;
+          if (manualBellTimer) stopManualBellCountdown();
+          startPreheatVisualCountdown();
+          updateHero();
+        } finally {
+          preheatCmdBusy = false;
+        }
       }
 
       // 2. 수동 시동 버튼 (미예열: 1단+온도점검 4초 동안 1초 끊김음 -> 시동 / 예열중: 1단 ON 1초 끊김음 -> 시동)
@@ -6068,18 +6075,24 @@
         }, 60);
       }
 
+      let startCmdBusy = false;
       async function triggerStart() {
-        if (startCountdownTimer || isAutoStartActive) return;
+        if (startCmdBusy || startCountdownTimer || isAutoStartActive) return;
         if (isGeneratorRunning || isHzRunningApp || curAcFreq >= 40.0 || (!hasEspRunField && curAcVolt >= 50)) return;
-        const fastDuringPreheat = !!preheatCountdownTimer;
-        const cmd = fastDuringPreheat ? "CMD_START_FAST" : "CMD_START";
-        if (!(await sendBleCmd(cmd))) return;
-        SCHED_NOTIF.cancel();
-        if (manualBellTimer) stopManualBellCountdown();
-        armStartDiagnostics();
-        const basePrepMs = fastDuringPreheat ? 1000 : 4000;
-        startStartVisualCountdown(basePrepMs, fastDuringPreheat);
-        updateHero();
+        startCmdBusy = true;
+        try {
+          const fastDuringPreheat = !!preheatCountdownTimer;
+          const cmd = fastDuringPreheat ? "CMD_START_FAST" : "CMD_START";
+          if (!(await sendBleCmd(cmd))) return;
+          SCHED_NOTIF.cancel();
+          if (manualBellTimer) stopManualBellCountdown();
+          armStartDiagnostics();
+          const basePrepMs = fastDuringPreheat ? 1000 : 4000;
+          startStartVisualCountdown(basePrepMs, fastDuringPreheat);
+          updateHero();
+        } finally {
+          startCmdBusy = false;
+        }
       }
 
       // 3. 홈 화면 인라인 자동 꺼짐(예약 정지) 조작: 보드로 전송 -> 보드 응답(off_) 수신 시 표시 -> 앱 자율 카운트다운 & 주기 동기화
