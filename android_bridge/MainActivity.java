@@ -5,6 +5,8 @@ import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -28,7 +30,38 @@ public class MainActivity extends BridgeActivity {
     private static final String TAG = "MainActivity";
     private static final int REQ_WIFI_PERMS = 4201;
 
+    private static final long BG_AUTO_EXIT_MS = 10000L; // 백그라운드 10초 유예 후 앱 자동 완전 종료
     private AndroidWifiBridge wifiBridge = null;
+    private final Handler bgExitHandler = new Handler(Looper.getMainLooper());
+    private boolean isRequestingPermissions = false;
+    private final Runnable bgExitRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (isFinishing() || isDestroyed()) return;
+            Log.i(TAG, "백그라운드 10초 경과 → BLE 정리 후 앱 자동 완전 종료");
+            try {
+                evalJs("try{if(typeof window.__bleNativeReset==='function')window.__bleNativeReset();}catch(e){}");
+            } catch (Throwable ignored) {}
+            bgExitHandler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (isFinishing() || isDestroyed()) return;
+                    try {
+                        if (wifiBridge != null) {
+                            wifiBridge.closeApp();
+                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            finishAndRemoveTask();
+                        } else {
+                            finishAffinity();
+                        }
+                    } catch (Throwable t) {
+                        Log.e(TAG, "백그라운드 자동 종료 실패", t);
+                        try { finish(); } catch (Throwable ignored) {}
+                    }
+                }
+            }, 120L);
+        }
+    };
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -75,6 +108,7 @@ public class MainActivity extends BridgeActivity {
                                            int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode != REQ_WIFI_PERMS) return;
+        isRequestingPermissions = false;
 
         int granted = 0;
         int denied = 0;
@@ -143,6 +177,7 @@ public class MainActivity extends BridgeActivity {
                 Log.i(TAG, "권한 이미 모두 승인됨");
                 return;
             }
+            isRequestingPermissions = true;
             ActivityCompat.requestPermissions(this,
                     need.toArray(new String[0]), REQ_WIFI_PERMS);
             Log.i(TAG, "권한 요청: " + need);
@@ -190,7 +225,24 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        bgExitHandler.removeCallbacksAndMessages(null);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations() && !isFinishing() && !isRequestingPermissions) {
+            bgExitHandler.removeCallbacksAndMessages(null);
+            bgExitHandler.postDelayed(bgExitRunnable, BG_AUTO_EXIT_MS);
+            Log.i(TAG, "백그라운드 진입 → " + (BG_AUTO_EXIT_MS / 1000L) + "초 후 자동 종료 예약");
+        }
+    }
+
+    @Override
     public void onDestroy() {
+        bgExitHandler.removeCallbacksAndMessages(null);
         try {
             if (wifiBridge != null) {
                 wifiBridge.destroy();
