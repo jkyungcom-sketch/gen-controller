@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b14" />
   <link rel="icon" type="image/png" href="./assets/app-icon.png" />
   <link rel="apple-touch-icon" href="./assets/app-icon.png" />
-  <title>스마트 발전기 리모컨 사용 설명서 v1.03</title>
+  <title>스마트 발전기 리모컨 사용 설명서 v1.04</title>
   <style>
     :root {
       --bg0: #050810;
@@ -435,14 +435,124 @@
       text-decoration: none;
       box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
     }
+
+    /* ===== [12/24] 사용설명서 UI 개편 v1.04 (가독성↑ · 실제 화면 · 진행바 · 플로팅 버튼) ===== */
+    body { font-size: 16px; line-height: 1.7; padding-bottom: 110px; }
+    .wrap { max-width: 480px; padding: 0 14px; }
+
+    #readBar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 90; background: linear-gradient(90deg, var(--blue), var(--cyan), var(--emerald)); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+
+    /* 표지 */
+    .cover { margin: 16px 0 14px; padding: 30px 18px 24px; border-radius: 26px; border: 1.5px solid rgba(56, 189, 248, 0.5); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6), 0 0 34px rgba(34, 211, 238, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+    .cover-glow { position: absolute; inset: -40% -20% auto -20%; height: 70%; background: radial-gradient(closest-side, rgba(34, 211, 238, 0.18), transparent 70%); pointer-events: none; }
+    .cover h1 { font-size: 1.66rem; letter-spacing: -0.6px; position: relative; }
+    .cover-icon { width: 46px; height: 46px; border-radius: 12px; }
+    .cover-sub { position: relative; margin-top: 14px; font-size: 1rem; font-weight: 700; color: var(--txt2); word-break: keep-all; }
+    .cover-sub b { color: #fff; }
+    .cover-chips { position: relative; display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 15px; }
+    .cover-chips span { padding: 6px 12px; border-radius: 999px; background: rgba(15, 23, 42, 0.68); border: 1px solid rgba(148, 163, 184, 0.3); font-size: 0.84rem; font-weight: 800; color: #e2e8f0; }
+    .ver-pill { position: relative; margin-top: 16px; font-size: 0.82rem; }
+
+    /* 목차 */
+    .toc-bar { padding: 10px 0; }
+    .toc-chip { padding: 8px 14px; font-size: 0.86rem; transition: background .2s, border-color .2s, box-shadow .2s; }
+    .toc-chip.active { background: linear-gradient(135deg, #1d4ed8, #0ea5e9); border-color: var(--cyan); color: #fff; box-shadow: 0 0 14px rgba(34, 211, 238, 0.35); }
+
+    /* 안심 수동 운전 배너 */
+    .tip.safe-banner { margin: 14px 0 20px; padding: 14px 16px; font-size: 1rem; line-height: 1.6; border-radius: 16px; color: #e0f7ff; background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(16, 224, 160, 0.10)); border: 1px solid rgba(34, 211, 238, 0.42); border-left: 4px solid var(--cyan); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); }
+
+    /* 에피소드 */
+    .ep { margin-bottom: 8px; scroll-margin-top: 62px; }
+    .ep-head { margin-bottom: 12px; gap: 10px; }
+    .ep-num { padding: 5px 11px; font-size: 0.8rem; border-radius: 9px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
+    .ep-title { font-size: 1.3rem; line-height: 1.35; letter-spacing: -0.5px; }
+    .cut { padding: 18px 16px; border-radius: 22px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5); }
+    .cut::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--blue), var(--cyan), var(--emerald)); opacity: 0.75; }
+    .cut-arrow { font-size: 0; height: 34px; position: relative; margin: 0 0 8px; opacity: 1; }
+    .cut-arrow::before { content: ""; position: absolute; left: 50%; top: 2px; bottom: 10px; width: 2px; transform: translateX(-50%); background: linear-gradient(180deg, transparent, rgba(34, 211, 238, 0.6)); }
+    .cut-arrow::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 9px; height: 9px; transform: translateX(-50%) rotate(45deg); border-right: 2px solid var(--cyan); border-bottom: 2px solid var(--cyan); opacity: 0.85; }
+
+    .bubble { font-size: 1.02rem; padding: 14px 16px; line-height: 1.62; border-radius: 18px; }
+    .step-item { font-size: 0.98rem; padding: 12px 14px; gap: 12px; border-radius: 15px; line-height: 1.62; }
+    .step-badge { width: 28px; height: 28px; font-size: 0.82rem; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4); }
+    .steps { gap: 9px; }
+    .tip { font-size: 0.95rem; padding: 12px 14px; border-radius: 14px; line-height: 1.62; border-left-width: 4px; }
+    .tip.warn { box-shadow: 0 0 0 1px rgba(255, 77, 94, 0.22), 0 8px 20px rgba(255, 77, 94, 0.08); }
+    .mock { padding: 14px 13px; border-radius: 16px; }
+    .mock-btn { font-size: 1rem; }
+    .dial-mini .t { font-size: 0.8rem; }
+    .dial-mini .v { font-size: 1.32rem; }
+    .dial-mini .r { font-size: 0.72rem; }
+
+    /* 설정표 */
+    .cfg-table { font-size: 0.94rem; }
+    .cfg-table th { font-size: 0.84rem; padding: 10px 9px; }
+    .cfg-table td { padding: 12px 9px; }
+    .cfg-table tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.025); }
+    .cfg-table td:first-child { color: #7dd3fc; }
+
+    /* FAQ */
+    details.faq { padding: 14px 16px; border-radius: 15px; }
+    details.faq summary { font-size: 1rem; line-height: 1.5; }
+    details.faq summary::after { content: "▾"; font-size: 1.1rem; transition: transform .2s; }
+    details.faq[open] summary::after { content: "▾"; transform: rotate(180deg); }
+    details.faq p { font-size: 0.96rem; line-height: 1.7; }
+
+    /* 실제 앱 화면 폰 프레임 */
+    .shot { margin: 2px 0 14px; text-align: center; }
+    .phone { position: relative; width: min(230px, 62%); margin: 0 auto; padding: 10px 8px 8px; border-radius: 32px; background: #05070d; border: 3px solid #3a4a68; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+    .phone::before { content: ""; position: absolute; top: 5px; left: 50%; width: 52px; height: 5px; border-radius: 99px; background: #1b2538; transform: translateX(-50%); }
+    .phone img { display: block; width: 100%; height: auto; border-radius: 24px; }
+    .shot figcaption { margin-top: 11px; font-size: 0.86rem; font-weight: 800; color: var(--txt2); word-break: keep-all; line-height: 1.5; }
+
+    /* 푸터 + 플로팅 버튼 */
+    .footer-end { padding: 10px 0 6px; }
+    .footer-card { margin: 8px 0 10px; padding: 22px 16px 20px; border-radius: 22px; text-align: center; background: linear-gradient(160deg, #13223c, #0a101d); border: 1.5px solid rgba(56, 189, 248, 0.38); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5); }
+    .footer-brand { font-size: 1.45rem; font-weight: 900; color: #fde047; letter-spacing: 0.6px; }
+    .footer-line { margin-top: 6px; color: var(--txt2); font-size: 0.88rem; font-weight: 700; }
+    .footer-call { display: inline-block; margin-top: 15px; padding: 13px 22px; border-radius: 999px; background: linear-gradient(135deg, #facc15, #eab308); color: #0f172a; font-size: 1rem; font-weight: 900; text-decoration: none; box-shadow: 0 8px 20px rgba(250, 204, 21, 0.28); }
+    .btn-top { font-size: 0.92rem; }
+
+    .fab-wrap { position: fixed; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; z-index: 80; }
+    .fab { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 900; border-radius: 999px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55); }
+    .fab-call { padding: 12px 18px; font-size: 0.95rem; color: #0f172a; background: linear-gradient(135deg, #facc15, #eab308); }
+    .fab-top { width: 46px; height: 46px; font-size: 1.05rem; color: #fff; background: linear-gradient(135deg, #1d4ed8, #0ea5e9); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .25s, transform .25s; }
+    .fab-top.show { opacity: 1; transform: none; pointer-events: auto; }
+    body.embedded .fab-call { display: none; }
+
+    /* 스크롤 등장 (JS 켜진 경우에만) */
+    body.js .rv { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; }
+    body.js .rv.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      body.js .rv { opacity: 1; transform: none; transition: none; }
+      .fab-top { transition: none; }
+    }
+
+    /* 태블릿·PC */
+    @media (min-width: 720px) {
+      .wrap { max-width: 620px; }
+      .cover h1 { font-size: 1.9rem; }
+      .cut { padding: 22px 22px; }
+      .ep-title { font-size: 1.45rem; }
+      .bubble { font-size: 1.1rem; }
+      .step-item { font-size: 1.04rem; }
+      .tip { font-size: 1rem; }
+      .phone { width: 250px; }
+    }
   </style>
 </head>
 <body id="top">
   <div class="wrap">
     <!-- 표지 -->
     <header class="cover">
+      <div class="cover-glow" aria-hidden="true"></div>
       <h1><span class="cover-title-row"><img class="cover-icon" src="./assets/app-icon.png" alt="스마트 발전기 리모컨 아이콘" /><span>한눈에 보는</span></span><br />스마트 발전기 사용 설명서</h1>
-      <div class="ver-pill">스마트 발전기 리모컨 · v1.03</div>
+      <p class="cover-sub">아침엔 <b>무인 시동</b> · 운전석에선 <b>원터치 제어</b> · 퇴근 후엔 <b>자동 정지</b></p>
+      <div class="cover-chips">
+        <span>⏰ 예약 시동</span><span>☔ 운전석 제어</span><span>🛑 자동 정지</span><span>📊 실시간 계기판</span>
+      </div>
+      <div class="ver-pill">스마트 발전기 리모컨 · v1.04</div>
     </header>
 
     <!-- 빠른 목차 -->
@@ -459,7 +569,7 @@
       </div>
     </nav>
 
-    <div class="tip" style="margin: 12px 0 14px; border-color: rgba(34, 211, 238, 0.45); background: rgba(14, 165, 233, 0.12); font-size: 0.92rem;">
+    <div class="tip safe-banner">
       🔌 <b>안심 수동 운전:</b> <b>모듈 스위치</b>를 끄시면 <b>기존 방식대로 수동 운전</b>하실 수 있습니다.
     </div>
 
@@ -506,6 +616,10 @@
         <div class="bubble emerald">
           바늘이 <b>12시 정중앙 검정 기준선</b> 근처(초록 구간)에 있으면 최상의 정상 상태예요!
         </div>
+        <figure class="shot">
+          <div class="phone"><img src="./assets/manual-running.jpg" width="540" height="1075" loading="lazy" alt="실제 앱 운전 화면" onerror="this.closest('figure').style.display='none'" /></div>
+          <figcaption>▲ 실제 운전 화면 · 발전기 전압 / 엔진 주파수 / 배터리 3대 계기판</figcaption>
+        </figure>
         <div class="dial3">
           <div class="dial-mini">
             <div class="t">발전기</div>
@@ -602,6 +716,10 @@
           시동이 걸리면 화면이 자동으로 <b>운전 모드</b>로 바뀌고,<br />
           화면 맨 아래 빨간 <b>[엔진 정지]</b> 버튼은 언제든 누를 수 있게 고정돼요!
         </div>
+        <figure class="shot">
+          <div class="phone"><img src="./assets/manual-running.jpg" width="540" height="1075" loading="lazy" alt="실제 앱 운전 화면" onerror="this.closest('figure').style.display='none'" /></div>
+          <figcaption>▲ 실제 운전 화면 · 자동 꺼짐 설정과 하단 [엔진 정지]</figcaption>
+        </figure>
         <div class="mock">
           <div style="text-align:center;margin-bottom:10px;">
             <div style="font-size:0.84rem;font-weight:900;color:#c8a6ff;">자동 꺼짐 설정 (최대 12시간)</div>
@@ -713,8 +831,20 @@
     </section>
 
     <footer class="footer-end">
-      <div>스마트 발전기 원격 제어 시스템 · 사용 설명서 v1.03</div>
+      <div class="footer-card">
+        <div class="footer-brand">GMT.co</div>
+        <div class="footer-line">스마트 발전기 원격 제어 시스템 · 사용 설명서 v1.04</div>
+        <a class="footer-call" href="tel:01047495919">📞 설치·상담 문의 010-4749-5919</a>
+        <div><a class="btn-top" href="#top">▲ 맨 위로</a></div>
+      </div>
     </footer>
+
+    <div class="fab-wrap" aria-hidden="false">
+      <a id="fabCall" class="fab fab-call" href="tel:01047495919" aria-label="설치 상담 전화">📞 문의</a>
+      <a id="fabTop" class="fab fab-top" href="#top" aria-label="맨 위로">▲</a>
+    </div>
+    <div id="readBar" aria-hidden="true"></div>
+
     <script>
       function closeManualToApp() {
         try {
@@ -726,6 +856,56 @@
         try { window.close(); } catch (e) {}
         try { history.back(); } catch (e) {}
       }
+
+      (function () {
+        var d = document, root = d.documentElement;
+        d.body.classList.add("js");
+        try { if (window.parent !== window) d.body.classList.add("embedded"); } catch (e) { d.body.classList.add("embedded"); }
+
+        var bar = d.getElementById("readBar");
+        var fabTop = d.getElementById("fabTop");
+        var chips = [].slice.call(d.querySelectorAll(".toc-chip"));
+        var secs = chips.map(function (c) { return d.querySelector(c.getAttribute("href")); });
+        var lastIdx = -2, ticking = false;
+
+        function update() {
+          ticking = false;
+          var st = window.pageYOffset || root.scrollTop || 0;
+          var h = root.scrollHeight - window.innerHeight;
+          if (bar) bar.style.transform = "scaleX(" + (h > 0 ? Math.min(1, st / h) : 0) + ")";
+          if (fabTop) fabTop.classList.toggle("show", st > 480);
+          var idx = -1;
+          for (var i = 0; i < secs.length; i++) {
+            if (secs[i] && secs[i].getBoundingClientRect().top <= 130) idx = i;
+          }
+          if (idx !== lastIdx) {
+            lastIdx = idx;
+            chips.forEach(function (c, i) { c.classList.toggle("active", i === idx); });
+            if (idx >= 0) {
+              var c = chips[idx], sc = c.parentNode;
+              var left = c.offsetLeft - (sc.clientWidth - c.clientWidth) / 2;
+              try { sc.scrollTo({ left: left, behavior: "smooth" }); } catch (e) { sc.scrollLeft = left; }
+            }
+          }
+        }
+        function onScroll() {
+          if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        update();
+
+        var reduce = false;
+        try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+        if ("IntersectionObserver" in window && !reduce) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+            });
+          }, { threshold: 0.06 });
+          [].forEach.call(d.querySelectorAll(".ep"), function (el) { el.classList.add("rv"); io.observe(el); });
+        }
+      })();
     </script>
   </div>
 </body>
