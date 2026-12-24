@@ -2462,70 +2462,45 @@
         cursor: not-allowed;
       }
     
-      /* [12/23] 초고속 7일 주간 날씨 표 (음성 제거 · 한눈에 보기) */
+      /* [12/24] 초미니멀 7일 주간 날씨 표 (위치·날짜 / 3칸 표 + 빗방울 확률 / 하단 닫기) */
       .w7-body {
         flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        padding: 12px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+        gap: 14px;
+        padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(56px + env(safe-area-inset-bottom, 0px));
         overflow-y: auto;
-        max-width: 460px;
+        max-width: 440px;
         width: 100%;
         margin: 0 auto;
       }
-      .w7-top-card {
+      .w7-head-card {
         background: linear-gradient(145deg, #101d34, #0b1324);
-        border: 1px solid rgba(56, 189, 248, 0.35);
+        border: 1px solid rgba(56, 189, 248, 0.32);
         border-radius: 18px;
-        padding: 14px 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
+        padding: 16px 18px;
+        text-align: center;
       }
-      .w7-loc-wrap { min-width: 0; flex: 1; }
-      .w7-loc-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
       .w7-loc-name {
-        font-size: 1.18rem;
+        font-size: 1.32rem;
         font-weight: 900;
         color: #f8fafc;
-        letter-spacing: -0.3px;
+        letter-spacing: -0.4px;
         word-break: keep-all;
       }
-      .w7-loc-badge {
-        font-size: 0.72rem;
+      .w7-date-line {
+        margin-top: 6px;
+        font-size: 0.96rem;
         font-weight: 800;
-        color: #38bdf8;
-        background: rgba(56, 189, 248, 0.14);
-        border: 1px solid rgba(56, 189, 248, 0.3);
-        padding: 2px 7px;
-        border-radius: 999px;
-      }
-      .w7-status {
-        margin-top: 4px;
-        font-size: 0.8rem;
-        font-weight: 700;
         color: #94a3b8;
+        letter-spacing: -0.2px;
       }
-      .w7-now-box {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-shrink: 0;
-        background: rgba(15, 23, 42, 0.7);
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        border-radius: 14px;
-        padding: 8px 12px;
-      }
-      .w7-now-icon { font-size: 1.85rem; line-height: 1; }
-      .w7-now-temp { font-size: 1.45rem; font-weight: 900; color: #f8fafc; line-height: 1.1; }
-      .w7-now-desc { font-size: 0.76rem; font-weight: 700; color: #cbd5e1; margin-top: 2px; }
       .w7-table-card {
         background: #0d1628;
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        border-radius: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        border-radius: 20px;
         overflow: hidden;
+        flex-shrink: 0;
       }
       .w7-table {
         width: 100%;
@@ -2533,71 +2508,62 @@
         text-align: center;
       }
       .w7-table th {
-        background: #13213b;
-        color: #94a3b8;
-        font-size: 0.82rem;
-        font-weight: 800;
-        padding: 10px 6px;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        background: #14223d;
+        color: #cbd5e1;
+        font-size: 0.92rem;
+        font-weight: 900;
+        padding: 12px 8px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.22);
       }
       .w7-table td {
-        padding: 11px 6px;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
-        font-size: 1.02rem;
-        font-weight: 800;
-        color: #f1f5f9;
+        padding: 7px 8px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
         vertical-align: middle;
       }
       .w7-table tr:last-child td { border-bottom: none; }
-      .w7-table tr.w7-today {
-        background: rgba(37, 99, 235, 0.18);
+      .w7-table tr.w7-first {
+        background: rgba(37, 99, 235, 0.15);
       }
-      .w7-day-cell { font-size: 1.04rem; font-weight: 900; white-space: nowrap; }
-      .w7-today-tag {
-        display: inline-block;
-        margin-left: 4px;
-        font-size: 0.68rem;
+      .w7-day-cell {
+        font-size: 1.25rem;
         font-weight: 900;
-        color: #091229;
-        background: #fde047;
-        padding: 1px 6px;
-        border-radius: 999px;
-        vertical-align: middle;
+        color: #f8fafc;
       }
       .w7-day-sat { color: #60a5fa; }
       .w7-day-sun { color: #f87171; }
-      .w7-ico-cell { font-size: 1.45rem; line-height: 1; }
-      .w7-temp-min { color: #7dd3fc; }
-      .w7-temp-sep { color: #64748b; margin: 0 3px; font-weight: 700; }
-      .w7-temp-max { color: #fca5a5; }
-      .w7-rain-pill {
-        display: inline-block;
-        min-width: 54px;
-        padding: 3px 8px;
-        border-radius: 999px;
-        font-size: 0.92rem;
+      .w7-temp-cell {
+        font-size: 1.28rem;
         font-weight: 900;
-        color: #cbd5e1;
-        background: rgba(148, 163, 184, 0.12);
+        letter-spacing: -0.5px;
+        white-space: nowrap;
       }
-      .w7-rain-pill.wet {
-        color: #38bdf8;
-        background: rgba(56, 189, 248, 0.18);
-        border: 1px solid rgba(56, 189, 248, 0.45);
+      .w7-temp-min { color: #7dd3fc; }
+      .w7-temp-tilde { color: #64748b; margin: 0 5px; font-weight: 800; }
+      .w7-temp-max { color: #fca5a5; }
+      .w7-drop-wrap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
-      .w7-refresh-btn {
+      .w7-drop-svg {
+        width: 46px;
+        height: 52px;
+        display: block;
+      }
+      .w7-close-btn {
         width: 100%;
-        padding: 13px;
-        border-radius: 14px;
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        background: #13213b;
-        color: #e2e8f0;
-        font-size: 1rem;
-        font-weight: 800;
+        padding: 16px;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: #1e293b;
+        color: #f8fafc;
+        font-size: 1.12rem;
+        font-weight: 900;
         cursor: pointer;
+        flex-shrink: 0;
+        margin-top: auto;
       }
-      .w7-refresh-btn:active { opacity: 0.8; }
-
+      .w7-close-btn:active { opacity: 0.8; }
     </style>
   </head>
   <body>
@@ -3548,48 +3514,29 @@
     <!-- [팝업 0-0I] 현재 위치 날씨 + 자동 음성 안내 (BLE 연결 유지) -->
     <div id="weatherModal" class="pin-backdrop" style="z-index: 9999; padding: 0; align-items: stretch; justify-content: stretch;">
       <div style="width: 100%; height: 100%; display: flex; flex-direction: column; background: #070d18;">
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: calc(16px + env(safe-area-inset-top, 0px)) 14px 12px; border-bottom: 1px solid rgba(148,163,184,0.18); background: #0b1322;">
-          <span style="font-size: 1.08rem; font-weight: 900; color: #f8fafc;">🌤️ 주간 날씨 예보</span>
-          <button type="button" onclick="closeWeatherModal()" style="padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.35); background: #1e293b; color: #f8fafc; font-size: 0.92rem; font-weight: 800; cursor: pointer;">
-            ✕ 닫기
-          </button>
-        </div>
         <div class="w7-body">
-          <div class="w7-top-card">
-            <div class="w7-loc-wrap">
-              <div class="w7-loc-row">
-                <span id="weatherLocation" class="w7-loc-name">📍 위치 확인 중...</span>
-                <span id="weatherLocSource" class="w7-loc-badge">확인 중</span>
-              </div>
-              <div id="weatherStatusMsg" class="w7-status">날씨를 불러오는 중...</div>
-            </div>
-            <div class="w7-now-box">
-              <div id="weatherBigIcon" class="w7-now-icon">🌤️</div>
-              <div>
-                <div id="weatherTemp" class="w7-now-temp">--°C</div>
-                <div id="weatherDesc" class="w7-now-desc">대기 중</div>
-              </div>
-            </div>
+          <div class="w7-head-card">
+            <div id="weatherLocation" class="w7-loc-name">📍 위치 확인 중...</div>
+            <div id="weatherDateLine" class="w7-date-line">날씨를 불러오는 중...</div>
           </div>
 
           <div class="w7-table-card">
             <table class="w7-table">
               <thead>
                 <tr>
-                  <th style="width: 26%;">요일</th>
-                  <th style="width: 18%;">날씨</th>
-                  <th style="width: 32%;">최저 / 최고</th>
-                  <th style="width: 24%;">비 올 확률</th>
+                  <th style="width: 24%;">요일</th>
+                  <th style="width: 44%;">온도</th>
+                  <th style="width: 32%;">비 올 확률</th>
                 </tr>
               </thead>
               <tbody id="weatherWeekBody">
-                <tr><td colspan="4" style="padding: 28px 10px; color: #94a3b8; font-size: 0.95rem;">일주일 날씨를 불러오는 중...</td></tr>
+                <tr><td colspan="3" style="padding: 32px 10px; color: #94a3b8; font-size: 0.98rem;">일주일 날씨를 불러오는 중...</td></tr>
               </tbody>
             </table>
           </div>
 
-          <button type="button" class="w7-refresh-btn" onclick="refreshWeatherNow()">
-            🔄 날씨 새로고침
+          <button type="button" class="w7-close-btn" onclick="closeWeatherModal()">
+            닫기
           </button>
         </div>
       </div>
@@ -8017,9 +7964,9 @@
       })();
     </script>
     <script>
-      // ===== [12/23] 초고속 7일 주간 날씨 예보 (음성 완전 제거 · 상단 지역명 · 7일 표 · localStorage 즉시 표시) =====
+      // ===== [12/24] 초미니멀 7일 주간 날씨 표 (위치·날짜 / 3칸 표 + 빗방울 확률 / 하단 닫기 · 음성 없음) =====
       (function () {
-        var W7_STORE_KEY = "jkyung_weather_7d_v1";
+        var W7_STORE_KEY = "jkyung_weather_7d_v2";
         var W7_LOC_KEY   = "jkyung_weather_loc_v1";
         var weatherCache = null;
         var weatherBusy  = false;
@@ -8032,17 +7979,15 @@
           }
         } catch (e) {}
 
-        function wmoToKo(code) {
-          var c = Number(code);
-          if (c === 0) return { icon: "☀️", text: "맑음" };
-          if (c === 1 || c === 2) return { icon: "⛅", text: "구름 조금" };
-          if (c === 3) return { icon: "☁️", text: "흐림" };
-          if (c === 45 || c === 48) return { icon: "🌫️", text: "안개" };
-          if ((c >= 51 && c <= 57)) return { icon: "🌦️", text: "이슬비" };
-          if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return { icon: "🌧️", text: "비" };
-          if ((c >= 71 && c <= 77) || c === 85 || c === 86) return { icon: "❄️", text: "눈" };
-          if (c >= 95) return { icon: "⛈️", text: "뇌우" };
-          return { icon: "🌤️", text: "보통" };
+        function getTodayDateStr() {
+          var now = new Date();
+          var dNames = ["일", "월", "화", "수", "목", "금", "토"];
+          return now.getFullYear() + "년 " + (now.getMonth() + 1) + "월 " + now.getDate() + "일 (" + dNames[now.getDay()] + ")";
+        }
+
+        function getTodayKey() {
+          var now = new Date();
+          return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
         }
 
         function getSavedLoc() {
@@ -8058,7 +8003,7 @@
         function saveLoc(loc) {
           try {
             localStorage.setItem(W7_LOC_KEY, JSON.stringify({
-              lat: loc.lat, lon: loc.lon, source: loc.source || "GPS", place: loc.place || ""
+              lat: loc.lat, lon: loc.lon, place: loc.place || ""
             }));
           } catch (e) {}
         }
@@ -8075,12 +8020,7 @@
                 if (settled) return;
                 settled = true;
                 clearTimeout(timer);
-                resolve({
-                  lat: pos.coords.latitude,
-                  lon: pos.coords.longitude,
-                  source: "GPS",
-                  fallbackCity: ""
-                });
+                resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, fallbackCity: "" });
               },
               function (err) {
                 if (settled) return;
@@ -8101,7 +8041,6 @@
               return {
                 lat: parseFloat(d.latitude),
                 lon: parseFloat(d.longitude),
-                source: "IP 위치",
                 fallbackCity: [d.region, d.city].filter(Boolean).join(" ")
               };
             })
@@ -8113,7 +8052,6 @@
                   return {
                     lat: Number(d.latitude),
                     lon: Number(d.longitude),
-                    source: "IP 위치",
                     fallbackCity: [d.region, d.city].filter(Boolean).join(" ")
                   };
                 });
@@ -8139,8 +8077,7 @@
         function fetchOpenMeteo7d(lat, lon) {
           var url = "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(lat) +
             "&longitude=" + encodeURIComponent(lon) +
-            "&current=temperature_2m,weather_code" +
-            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+            "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
             "&timezone=Asia%2FSeoul&forecast_days=7";
           return fetch(url).then(function (r) {
             if (!r.ok) throw new Error("meteo");
@@ -8155,94 +8092,88 @@
             ? new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
             : new Date(Date.now() + idx * 86400000);
           var dow = d.getDay();
-          return {
-            dow: dow,
-            label: dayNames[dow],
-            mmdd: (d.getMonth() + 1) + "/" + d.getDate()
-          };
+          return { dow: dow, label: dayNames[dow] };
+        }
+
+        function buildRainDropSvg(prob) {
+          var p = Math.max(0, Math.min(100, Math.round(Number(prob) || 0)));
+          var fill   = p >= 50 ? "#2563eb" : (p >= 30 ? "#0284c7" : "#1e293b");
+          var stroke = p >= 50 ? "#60a5fa" : (p >= 30 ? "#38bdf8" : "#475569");
+          var txtCol = p >= 30 ? "#ffffff" : "#cbd5e1";
+          var fSize  = p >= 100 ? "11.5" : "13";
+          return '<span class="w7-drop-wrap">' +
+            '<svg class="w7-drop-svg" viewBox="0 0 44 54" xmlns="http://www.w3.org/2000/svg">' +
+              '<path d="M22 3 C22 3 4 24 4 35.5 C4 45.2 12 52 22 52 C32 52 40 45.2 40 35.5 C40 24 22 3 22 3 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2" />' +
+              '<text x="22" y="39" text-anchor="middle" fill="' + txtCol + '" font-size="' + fSize + '" font-weight="900" font-family="sans-serif">' + p + '%</text>' +
+            '</svg>' +
+          '</span>';
         }
 
         function renderWeather7d(data) {
           if (!data) return;
           var elLoc  = document.getElementById("weatherLocation");
-          var elSrc  = document.getElementById("weatherLocSource");
-          var elSt   = document.getElementById("weatherStatusMsg");
-          var elIcon = document.getElementById("weatherBigIcon");
-          var elTemp = document.getElementById("weatherTemp");
-          var elDesc = document.getElementById("weatherDesc");
+          var elDate = document.getElementById("weatherDateLine");
           var tbody  = document.getElementById("weatherWeekBody");
 
           if (elLoc)  elLoc.innerText  = "📍 " + (data.place || "현재 위치");
-          if (elSrc)  elSrc.innerText  = data.source || "GPS";
-          if (elSt)   elSt.innerText   = data.timeStr || "";
-          if (elIcon) elIcon.innerText = data.icon || "🌤️";
-          if (elTemp) elTemp.innerText = Math.round(data.temp) + "°C";
-          if (elDesc) elDesc.innerText = data.desc || "";
+          if (elDate) elDate.innerText = getTodayDateStr();
 
           if (tbody && Array.isArray(data.days)) {
             var rows = "";
             for (var i = 0; i < data.days.length; i++) {
               var it = data.days[i];
-              var trCls = (i === 0) ? ' class="w7-today"' : "";
+              var trCls = (i === 0) ? ' class="w7-first"' : "";
               var dayCls = it.dow === 6 ? " w7-day-sat" : (it.dow === 0 ? " w7-day-sun" : "");
-              var todayBadge = (i === 0) ? '<span class="w7-today-tag">오늘</span>' : "";
-              var wetCls = (it.rainProb >= 50) ? " wet" : "";
-              var rainTxt = (it.rainProb >= 50 ? "💧 " : "") + it.rainProb + "%";
               rows += "<tr" + trCls + ">" +
-                '<td class="w7-day-cell' + dayCls + '">' + it.label + "요일" + todayBadge + "</td>" +
-                '<td class="w7-ico-cell">' + it.icon + "</td>" +
-                '<td><span class="w7-temp-min">' + Math.round(it.tmin) + '°</span><span class="w7-temp-sep">/</span><span class="w7-temp-max">' + Math.round(it.tmax) + "°</span></td>" +
-                '<td><span class="w7-rain-pill' + wetCls + '">' + rainTxt + "</span></td>" +
+                '<td class="w7-day-cell' + dayCls + '">' + it.label + "</td>" +
+                '<td class="w7-temp-cell"><span class="w7-temp-min">' + Math.round(it.tmin) + '°</span><span class="w7-temp-tilde">~</span><span class="w7-temp-max">' + Math.round(it.tmax) + "°</span></td>" +
+                '<td>' + buildRainDropSvg(it.rainProb) + "</td>" +
               "</tr>";
             }
             tbody.innerHTML = rows;
           }
         }
 
-        function loadWeather7d(forceRefresh) {
+        function loadWeather7d() {
+          var elDate = document.getElementById("weatherDateLine");
+          if (elDate) elDate.innerText = getTodayDateStr();
+
+          var todayKey = getTodayKey();
           if (typeof navigator !== "undefined" && navigator.onLine === false) {
             if (weatherCache) {
               renderWeather7d(weatherCache);
-              var elStOff = document.getElementById("weatherStatusMsg");
-              if (elStOff) elStOff.innerText = (weatherCache.timeStr || "") + " (오프라인 캐시)";
             } else if (typeof showToast === "function") {
               showToast("인터넷 연결 후 날씨를 확인할 수 있습니다.");
             }
             return;
           }
 
-          if (weatherCache) {
+          // 캐시가 있고 오늘 날짜와 같으면 0.05초 만에 즉시 표시 (15분 이내면 재조회 생략)
+          if (weatherCache && weatherCache.dayKey === todayKey) {
             renderWeather7d(weatherCache);
-            if (!forceRefresh && (Date.now() - weatherCache.ts < 900000)) {
-              return;
-            }
+            if (Date.now() - weatherCache.ts < 900000) return;
+          } else if (weatherCache) {
+            renderWeather7d(weatherCache);
           }
 
           if (weatherBusy) return;
           weatherBusy = true;
-          var elSt = document.getElementById("weatherStatusMsg");
-          if (elSt && !weatherCache) elSt.innerText = "현재 위치의 주간 날씨를 불러오는 중...";
 
           var savedLoc = getSavedLoc();
           var locPromise = getGpsCoordsFast().catch(function () {
-            if (savedLoc && !forceRefresh) {
-              return { lat: savedLoc.lat, lon: savedLoc.lon, source: savedLoc.source || "최근 위치", fallbackCity: savedLoc.place || "" };
+            if (savedLoc) {
+              return { lat: savedLoc.lat, lon: savedLoc.lon, fallbackCity: savedLoc.place || "" };
             }
             return getIpCoordsFast().catch(function () {
-              if (savedLoc) return { lat: savedLoc.lat, lon: savedLoc.lon, source: "최근 위치", fallbackCity: savedLoc.place || "" };
-              return { lat: 37.5665, lon: 126.9780, source: "기본 위치", fallbackCity: "서울특별시" };
+              return { lat: 37.5665, lon: 126.9780, fallbackCity: "서울특별시" };
             });
           });
 
           locPromise
             .then(function (loc) {
               return fetchOpenMeteo7d(loc.lat, loc.lon).then(function (m) {
-                var cur = m.current || {};
                 var daily = m.daily || {};
-                var w = wmoToKo(cur.weather_code);
-                var temp = Number(cur.temperature_2m);
                 var dates = daily.time || [];
-                var codes = daily.weather_code || [];
                 var tmins = daily.temperature_2m_min || [];
                 var tmaxs = daily.temperature_2m_max || [];
                 var rains = daily.precipitation_probability_max || [];
@@ -8250,41 +8181,27 @@
                 var cnt = Math.min(7, Math.max(dates.length, tmins.length, tmaxs.length));
                 for (var i = 0; i < cnt; i++) {
                   var di = formatDayInfo(dates[i], i);
-                  var dw = wmoToKo(codes[i] !== undefined ? codes[i] : cur.weather_code);
                   days.push({
                     dow: di.dow,
                     label: di.label,
-                    mmdd: di.mmdd,
-                    icon: dw.icon,
-                    tmin: Number(tmins[i] !== undefined ? tmins[i] : temp),
-                    tmax: Number(tmaxs[i] !== undefined ? tmaxs[i] : temp),
+                    tmin: Number(tmins[i] !== undefined ? tmins[i] : 0),
+                    tmax: Number(tmaxs[i] !== undefined ? tmaxs[i] : 0),
                     rainProb: Math.round(Number(rains[i] !== undefined ? rains[i] : 0))
                   });
                 }
 
-                var now = new Date();
-                var dNames = ["일", "월", "화", "수", "목", "금", "토"];
-                var h24 = now.getHours();
-                var ampm = h24 < 12 ? "오전" : "오후";
-                var h12 = h24 % 12; if (h12 === 0) h12 = 12;
-                var timeStr = (now.getMonth() + 1) + "/" + now.getDate() + "(" + dNames[now.getDay()] + ") " + ampm + " " + h12 + "시 기준";
-
                 var initPlace = loc.fallbackCity || (savedLoc && savedLoc.place) || "현재 위치";
                 weatherCache = {
                   ts: Date.now(),
+                  dayKey: todayKey,
                   lat: loc.lat,
                   lon: loc.lon,
                   place: initPlace,
-                  source: loc.source,
-                  icon: w.icon,
-                  desc: w.text,
-                  temp: temp,
-                  timeStr: timeStr,
                   days: days
                 };
                 renderWeather7d(weatherCache);
                 try { localStorage.setItem(W7_STORE_KEY, JSON.stringify(weatherCache)); } catch (e) {}
-                saveLoc({ lat: loc.lat, lon: loc.lon, source: loc.source, place: initPlace });
+                saveLoc({ lat: loc.lat, lon: loc.lon, place: initPlace });
 
                 getKoPlaceName(loc.lat, loc.lon, initPlace).then(function (koName) {
                   if (koName && weatherCache) {
@@ -8292,13 +8209,16 @@
                     var elLoc2 = document.getElementById("weatherLocation");
                     if (elLoc2) elLoc2.innerText = "📍 " + koName;
                     try { localStorage.setItem(W7_STORE_KEY, JSON.stringify(weatherCache)); } catch (e) {}
-                    saveLoc({ lat: loc.lat, lon: loc.lon, source: loc.source, place: koName });
+                    saveLoc({ lat: loc.lat, lon: loc.lon, place: koName });
                   }
                 });
               });
             })
             .catch(function () {
-              if (elSt) elSt.innerText = "날씨를 불러오지 못했습니다. 새로고침을 눌러주세요.";
+              var tbody = document.getElementById("weatherWeekBody");
+              if (tbody && !weatherCache) {
+                tbody.innerHTML = '<tr><td colspan="3" style="padding: 28px 10px; color: #94a3b8;">날씨를 불러오지 못했습니다.</td></tr>';
+              }
             })
             .finally(function () {
               weatherBusy = false;
@@ -8308,16 +8228,12 @@
         window.openWeatherModal = function () {
           var m = document.getElementById("weatherModal");
           if (m) m.classList.add("show");
-          loadWeather7d(false);
+          loadWeather7d();
         };
 
         window.closeWeatherModal = function () {
           var m = document.getElementById("weatherModal");
           if (m) m.classList.remove("show");
-        };
-
-        window.refreshWeatherNow = function () {
-          loadWeather7d(true);
         };
       })();
     </script>
