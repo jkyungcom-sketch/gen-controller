@@ -2516,7 +2516,7 @@
         border-bottom: 1px solid rgba(148, 163, 184, 0.22);
       }
       .w7-table td {
-        padding: 7px 8px;
+        padding: 13px 8px;
         border-bottom: 1px solid rgba(148, 163, 184, 0.12);
         vertical-align: middle;
       }
@@ -2540,16 +2540,15 @@
       .w7-temp-min { color: #7dd3fc; }
       .w7-temp-tilde { color: #64748b; margin: 0 5px; font-weight: 800; }
       .w7-temp-max { color: #fca5a5; }
-      .w7-drop-wrap {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+      .w7-rain-cell {
+        font-size: 1.28rem;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        white-space: nowrap;
+        color: #cbd5e1;
       }
-      .w7-drop-svg {
-        width: 46px;
-        height: 52px;
-        display: block;
-      }
+      .w7-rain-cell.mid { color: #7dd3fc; }
+      .w7-rain-cell.wet { color: #38bdf8; }
       .w7-close-btn {
         width: 100%;
         padding: 16px;
@@ -3525,8 +3524,8 @@
               <thead>
                 <tr>
                   <th style="width: 24%;">요일</th>
-                  <th style="width: 44%;">온도</th>
-                  <th style="width: 32%;">비 올 확률</th>
+                  <th style="width: 48%;">온도</th>
+                  <th style="width: 28%;">비</th>
                 </tr>
               </thead>
               <tbody id="weatherWeekBody">
@@ -8095,19 +8094,6 @@
           return { dow: dow, label: dayNames[dow] };
         }
 
-        function buildRainDropSvg(prob) {
-          var p = Math.max(0, Math.min(100, Math.round(Number(prob) || 0)));
-          var fill   = p >= 50 ? "#2563eb" : (p >= 30 ? "#0284c7" : "#1e293b");
-          var stroke = p >= 50 ? "#60a5fa" : (p >= 30 ? "#38bdf8" : "#475569");
-          var txtCol = p >= 30 ? "#ffffff" : "#cbd5e1";
-          var fSize  = p >= 100 ? "11.5" : "13";
-          return '<span class="w7-drop-wrap">' +
-            '<svg class="w7-drop-svg" viewBox="0 0 44 54" xmlns="http://www.w3.org/2000/svg">' +
-              '<path d="M22 3 C22 3 4 24 4 35.5 C4 45.2 12 52 22 52 C32 52 40 45.2 40 35.5 C40 24 22 3 22 3 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2" />' +
-              '<text x="22" y="39" text-anchor="middle" fill="' + txtCol + '" font-size="' + fSize + '" font-weight="900" font-family="sans-serif">' + p + '%</text>' +
-            '</svg>' +
-          '</span>';
-        }
 
         function renderWeather7d(data) {
           if (!data) return;
@@ -8127,7 +8113,7 @@
               rows += "<tr" + trCls + ">" +
                 '<td class="w7-day-cell' + dayCls + '">' + it.label + "</td>" +
                 '<td class="w7-temp-cell"><span class="w7-temp-min">' + Math.round(it.tmin) + '°</span><span class="w7-temp-tilde">~</span><span class="w7-temp-max">' + Math.round(it.tmax) + "°</span></td>" +
-                '<td>' + buildRainDropSvg(it.rainProb) + "</td>" +
+                '<td class="w7-rain-cell' + (it.rainProb >= 50 ? " wet" : (it.rainProb >= 30 ? " mid" : "")) + '">' + Math.max(0, Math.min(100, Math.round(Number(it.rainProb) || 0))) + "%</td>" +
               "</tr>";
             }
             tbody.innerHTML = rows;
