@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 스마트 발전기 리모컨 앱 v3 (앱 3 · ESP32 3 · 마스터 설계도 3 · 2026-12-22 / v2 이후: 화면 유지 정책형 · 시동 실패 안전 꺼짐 연동): 크랭킹 15초 휴지 동기화 / 운전·주파수·충전 판정 노이즈 내성 강화 / 음성안내·시동예약 버튼 방식 -->
+<!-- 스마트 발전기 리모컨 앱 v4 (앱 4 · ESP32 4 · 마스터 설계도 4 · 2026-12-24 / 신형 v4 단일 통일): 시동 예약 유지·이어받기 · 7일 날씨표 · 백그라운드 10초 자동종료 · 모듈 스위치 표기 통일 -->
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
@@ -3671,7 +3671,7 @@
           </div>
 
 <div class="sched-notice-box">
-          <span id="schedZeroHint">• 예약 시간과 가동 시간을 모두 설정하면 [확인]이 켜집니다.<br /></span>• 예약 중 시동이 걸리면 예약이 취소됩니다.<br />
+          <span id="schedZeroHint">• 예약 시간과 가동 시간을 모두 설정하면 [확인]이 켜집니다.<br /></span><span id="schedRuleLine">• 수동 시동·정지로는 예약이 취소되지 않습니다. 이미 운전 중이면 예약 가동시간 뒤에 자동 정지합니다.</span><br />
           • 모듈 스위치를 끄면 예약이 취소됩니다.
         </div>
 
@@ -3752,7 +3752,7 @@
       let everConnected = false;   // 한 번이라도 연결된 적 있는지 (끊김 배너 표시용)
       let toastTimer = null;
       let stopRetryTimer = null;   // 엔진 정지 재전송 타이머
-      const APP_VERSION = "v3";
+      const APP_VERSION = "v4";
       let curEspFwVersion = "";
       let packetCsSeen = false;    // 체크섬 붙은 패킷을 한 번이라도 받으면 이후엔 체크섬 필수(엄격 모드)
       let rxLineBuf = "";          // BLE 조각 패킷(MTU 분할) 줄 단위 재조립 버퍼
@@ -4169,12 +4169,16 @@
         return `${m}월 ${d}일 ${period} ${h12}시 ${min}분`;
       }
 
+      // ★ [12/24] 시동 예약 유지 규칙 (FW v4 · App v4 단일 통일)
+      const SCHED_EXIT_RULE_TEXT =
+        "• 수동 시동·정지로는 예약이 취소되지 않습니다. 이미 운전 중이면 예약 가동시간 뒤에 자동 정지합니다. 모듈 스위치를 끄면 모든 예약이 취소됩니다.";
+
       // ★ [11/28] 자동 시동 예약 10분 전 로컬 알림 (Capacitor LocalNotifications · 앱 종료/비연결 상태에서도 동작)
       const SCHED_NOTIF = (() => {
         const NOTIF_ID = 1010;
         const CH_ID = "gen_sched_warn";
         const STORE_KEY = "jkyung_sched_notif_at";
-        const MSG = "10분 후 경고벨이 울린 후 발전기가 시동됩니다. 안전을 확인하세요. 모듈 스위치가 꺼져 있거나 중간에 수동으로 시동한 경우에는 이미 예약이 취소되었습니다.";
+        const MSG = "10분 후 경고벨이 울린 후 발전기가 시동됩니다. 안전을 확인하세요. 그때 이미 운전 중이면 시동 없이 예약 가동시간이 적용됩니다. 모듈 스위치가 꺼져 있으면 예약은 이미 취소되었습니다.";
         let channelReady = false;
         let lastFireMs = Number(localStorage.getItem(STORE_KEY) || "0") || 0;
 
@@ -4667,7 +4671,6 @@
           resetAutoStartState();
           return;
         }
-        SCHED_NOTIF.cancel();
         armStartDiagnostics();
 
         runAutoStartTimeline(1, Math.round(AUTO_BELL_PRE_SEC * 1000));
@@ -4956,7 +4959,7 @@
 
         if (nowRunning && !isGeneratorRunning) {
           isGeneratorRunning = true;
-          // ★ 시동이 걸려 운전 확정 시 로컬 예약 표시 정리 + 예약 시동 가동시간이 있으면 즉시 자동정지 카운트다운 시작
+          // ★ 시동이 걸려 운전 확정 시 예약 시동 가동시간이 있으면 즉시 자동정지 카운트다운 시작 (v4: 대기 중인 시동 예약은 유지)
           const instantStopSec =
             curEspRemainSec > 0
               ? curEspRemainSec
@@ -4965,7 +4968,6 @@
                   : 0);
           pendingSchedRunForStartSec = 0;
           pendingSchedRunExpireMs = 0;
-          stopScheduledStartLocal();
           stopManualBellCountdown();
           stopAutoBellVisualCountdown();
           stopPreheatVisualCountdown();
@@ -5681,6 +5683,10 @@
           clearTimeout(battCondPerfTimer);
           battCondPerfTimer = null;
         }
+        if (stopRetryTimer) {
+          clearInterval(stopRetryTimer);
+          stopRetryTimer = null;
+        }
         stopManualBellCountdown();
         stopAutoBellVisualCountdown();
         resetAutoStartState();
@@ -6175,7 +6181,6 @@
           const fastDuringPreheat = !!preheatCountdownTimer;
           const cmd = fastDuringPreheat ? "CMD_START_FAST" : "CMD_START";
           if (!(await sendBleCmd(cmd))) return;
-          SCHED_NOTIF.cancel();
           if (manualBellTimer) stopManualBellCountdown();
           armStartDiagnostics();
           const basePrepMs = fastDuringPreheat ? 1000 : 4000;
@@ -7301,11 +7306,11 @@
         const m = document.getElementById("userManualModal");
         const f = document.getElementById("userManualFrame");
         if (m && f) {
-          f.src = USER_MANUAL_URL + "?v=1203";
+          f.src = USER_MANUAL_URL + "?v=" + Date.now();
           m.classList.add("show");
           return;
         }
-        window.open(USER_MANUAL_URL, "_blank", "noopener,noreferrer");
+        window.open(USER_MANUAL_URL + "?v=" + Date.now(), "_blank", "noopener,noreferrer");
       }
 
       function closeUserManualModal() {
@@ -7469,7 +7474,7 @@
             `<div><strong style="color:#fbbf24;">예약 2.</strong> <span style="color:#fbbf24;">${startDateTimeText}</span>에 발전기가 20초 경고 후 자동시동한 후에 <span style="color:#34d399;">${runText}</span> 뒤에 정지합니다.</div>` +
             `</div>` +
             `<div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.12); font-size:0.88rem; color:#fde68a; text-align:left; line-height:1.55;">` +
-            `• 예약 중 시동을 하거나 모듈 스위치를 끄면 모든 예약이 취소됩니다.` +
+            SCHED_EXIT_RULE_TEXT +
             `</div>` +
             `<div style="margin-top:10px; font-size:0.98rem; color:#cbd5e1;">앱을 종료합니다.</div>`;
         } else if (schedStartRemainSec > 0) {
@@ -7480,7 +7485,7 @@
             `<div><span style="color:#fbbf24;">${startDateTimeText}</span>에 발전기가 20초 경고 후 자동시동한 후에 <span style="color:#34d399;">${runText}</span> 뒤에 정지합니다.</div>` +
             `</div>` +
             `<div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.12); font-size:0.88rem; color:#fde68a; text-align:left; line-height:1.55;">` +
-            `• 예약 중 시동을 하거나 모듈 스위치를 끄면 모든 예약이 취소됩니다.` +
+            SCHED_EXIT_RULE_TEXT +
             `</div>` +
             `<div style="margin-top:10px; font-size:0.98rem; color:#cbd5e1;">앱을 종료합니다.</div>`;
         } else if (!isGeneratorRunning) {
@@ -8283,8 +8288,8 @@
             try {
               var connected = (typeof isConnected !== "undefined" && isConnected && (typeof sysLocked === "undefined" || !sysLocked));
               // 1) 자동시동 예약 취소
-              var hasSched = (typeof schedStartRemainSeconds !== "undefined" && schedStartRemainSeconds > 0) ||
-                (typeof schedStartRetryAttempt !== "undefined" && schedStartRetryAttempt > 0);
+              var hasSched = (typeof schedStartRemainSec !== "undefined" && schedStartRemainSec > 0) ||
+                (typeof espRetryAttempt !== "undefined" && espRetryAttempt > 0);
               if (typeof stopScheduledStartLocal === "function") {
                 try { stopScheduledStartLocal(); } catch (e) {}
               }
