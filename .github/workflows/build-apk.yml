@@ -135,6 +135,9 @@ jobs:
           fi
           npx cap add android || true
           npx cap sync android
+          if [ "$TRACK" = "test" ]; then
+            python3 -c 'p="android/app/build.gradle"; s=open(p).read(); t="applicationId \"org.jkyung.generator\""; assert t in s, "applicationId not found"; s=s.replace(t, t + "\n        applicationIdSuffix \".test\"", 1); open(p,"w").write(s); print("✅ test applicationIdSuffix .test 주입 완료")'
+          fi
 
       - name: Apply custom app icon
         run: |
