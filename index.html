@@ -3272,12 +3272,13 @@
     <div id="battReplaceModal" class="pin-backdrop" onclick="if(event.target===this)closeBattReplaceModal()">
       <div class="pin-box partner-modal-box">
         <div
+          id="partnerModalTitle"
           class="modal-title"
           style="color: #fbbf24; font-size: 1.08rem; padding-bottom: 8px; text-align: center"
         >
           🔧 전국 협력업체 안내
         </div>
-        <div class="partner-list">
+        <div id="partnerList" class="partner-list">
           <div class="partner-row is-active">
             <div class="partner-top">
               <div class="partner-left">
@@ -3308,7 +3309,7 @@
             <span class="partner-empty-txt">협력업체 모집 중</span>
           </div>
         </div>
-        <div class="partner-ad-footer">
+        <div id="partnerAdFooter" class="partner-ad-footer">
           <span class="partner-ad-label">📢 광고 문의<b>GMT.co</b></span>
           <a class="partner-ad-tel" href="tel:01047495919">010-4749-5919</a>
         </div>
@@ -6706,9 +6707,170 @@
         await sendBleCmd("OIL_0");
       }
 
+      // ★ [12/25] 전국 협력업체 & 광고 문의 실시간 자동 업그레이드 (GitHub Pages partners.json + localStorage 캐시 + 오프라인 기본 내장 폴백)
+      const PARTNERS_URL = "https://jkyungcom-sketch.github.io/gen-controller/partners.json";
+      const STORAGE_KEY_PARTNERS = "jkyung_partners_cache_v1";
+      const DEFAULT_PARTNERS_DATA = {
+        title: "전국 협력업체 안내",
+        slots: [
+          {
+            no: 1,
+            name: "동양기전",
+            loc: "경남 김해",
+            tel: "010-3830-2907",
+            desc: "발전기 판매·제작·수리, 오일교환, 배터리 교체, 캐리어·스모킹·한결·대삼",
+          },
+          { no: 2 },
+          { no: 3 },
+          { no: 4 },
+          { no: 5 },
+        ],
+        ad: { label: "광고 문의", company: "GMT.co", tel: "010-4749-5919" },
+      };
+      let partnersFetching = false;
+      let lastPartnersSyncMs = 0;
+
+      function cleanTelHref(tel) {
+        const digits = String(tel || "").replace(/[^0-9+]/g, "");
+        return digits ? "tel:" + digits : "";
+      }
+
+      function renderPartnersBoard(data) {
+        if (!data || !Array.isArray(data.slots) || data.slots.length === 0) return;
+        const titleEl = document.getElementById("partnerModalTitle");
+        const listEl = document.getElementById("partnerList");
+        const adEl = document.getElementById("partnerAdFooter");
+        if (titleEl && data.title) {
+          titleEl.textContent = "🔧 " + String(data.title);
+        }
+        if (listEl) {
+          listEl.textContent = "";
+          data.slots.forEach((slot, idx) => {
+            const no = slot && slot.no != null ? slot.no : idx + 1;
+            const name = slot && slot.name ? String(slot.name).trim() : "";
+            const row = document.createElement("div");
+            if (name) {
+              row.className = "partner-row is-active";
+              const top = document.createElement("div");
+              top.className = "partner-top";
+              const left = document.createElement("div");
+              left.className = "partner-left";
+              const num = document.createElement("span");
+              num.className = "partner-num";
+              num.textContent = String(no);
+              const nm = document.createElement("span");
+              nm.className = "partner-name";
+              nm.textContent = name;
+              left.appendChild(num);
+              left.appendChild(nm);
+              if (slot.loc) {
+                const loc = document.createElement("span");
+                loc.className = "partner-loc";
+                loc.textContent = String(slot.loc).trim();
+                left.appendChild(loc);
+              }
+              top.appendChild(left);
+              if (slot.tel) {
+                const telA = document.createElement("a");
+                telA.className = "partner-tel";
+                telA.textContent = String(slot.tel).trim();
+                const href = cleanTelHref(slot.tel);
+                if (href) telA.setAttribute("href", href);
+                top.appendChild(telA);
+              }
+              row.appendChild(top);
+              if (slot.desc) {
+                const desc = document.createElement("div");
+                desc.className = "partner-desc";
+                desc.textContent = String(slot.desc).trim();
+                row.appendChild(desc);
+              }
+            } else {
+              row.className = "partner-row is-empty";
+              const num = document.createElement("span");
+              num.className = "partner-num";
+              num.textContent = String(no);
+              const txt = document.createElement("span");
+              txt.className = "partner-empty-txt";
+              txt.textContent = (slot && slot.placeholder) ? String(slot.placeholder) : "협력업체 모집 중";
+              row.appendChild(num);
+              row.appendChild(txt);
+            }
+            listEl.appendChild(row);
+          });
+        }
+        if (adEl && data.ad) {
+          adEl.textContent = "";
+          const lbl = document.createElement("span");
+          lbl.className = "partner-ad-label";
+          lbl.appendChild(document.createTextNode("📢 " + String(data.ad.label || "광고 문의")));
+          if (data.ad.company) {
+            const b = document.createElement("b");
+            b.textContent = String(data.ad.company);
+            lbl.appendChild(b);
+          }
+          adEl.appendChild(lbl);
+          if (data.ad.tel) {
+            const telA = document.createElement("a");
+            telA.className = "partner-ad-tel";
+            telA.textContent = String(data.ad.tel).trim();
+            const href = cleanTelHref(data.ad.tel);
+            if (href) telA.setAttribute("href", href);
+            adEl.appendChild(telA);
+          }
+        }
+      }
+
+      function loadPartnersFromCache() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_PARTNERS);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.slots) && parsed.slots.length > 0) {
+              renderPartnersBoard(parsed);
+              return;
+            }
+          }
+        } catch (e) {}
+        renderPartnersBoard(DEFAULT_PARTNERS_DATA);
+      }
+
+      async function syncPartnersLive(force) {
+        if (partnersFetching) return;
+        const now = Date.now();
+        if (!force && now - lastPartnersSyncMs < 10000) return;
+        partnersFetching = true;
+        try {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 3500) : null;
+          const resp = await fetch(PARTNERS_URL + "?v=" + now, {
+            cache: "no-store",
+            signal: ctrl ? ctrl.signal : undefined,
+          });
+          if (timer) clearTimeout(timer);
+          if (!resp || !resp.ok) return;
+          const data = await resp.json();
+          if (data && Array.isArray(data.slots) && data.slots.length > 0) {
+            lastPartnersSyncMs = Date.now();
+            try { localStorage.setItem(STORAGE_KEY_PARTNERS, JSON.stringify(data)); } catch (e) {}
+            renderPartnersBoard(data);
+          }
+        } catch (e) {
+          // 오프라인/네트워크 지연 시 조용히 캐시·기본 내장 목록 유지
+        } finally {
+          partnersFetching = false;
+        }
+      }
+
+      // 앱을 열 때: 저장된 캐시 즉시 표시 + 백그라운드로 최신 partners.json 자동 업그레이드
+      loadPartnersFromCache();
+      setTimeout(() => { syncPartnersLive(true); }, 600);
+
       function openBattReplaceModal() {
         if (sysLocked) return;
+        loadPartnersFromCache();
         document.getElementById("battReplaceModal").classList.add("show");
+        syncPartnersLive(false);
       }
 
       function closeBattReplaceModal() {
