@@ -1841,11 +1841,11 @@
       .dial-arc-oil {
         background: conic-gradient(
           from -90deg at 50% 100%,
-          #ff4d5e 0deg,
-          #ff4d5e 18deg,
-          #ffb020 42deg,
-          #10e0a0 68deg,
-          #10e0a0 180deg,
+          #10e0a0 0deg,
+          #10e0a0 118deg,
+          #ffb020 148deg,
+          #ff4d5e 164deg,
+          #ff4d5e 180deg,
           transparent 180deg
         );
       }
@@ -2951,8 +2951,8 @@
             <span id="oilUnitLabel" class="cond-unit">KM</span>
           </div>
           <div class="dial-range">
-            <span class="rng-warn">교환</span>
-            <span id="oilMaxLabel" class="rng-ok">10만</span>
+            <span class="rng-ok">0</span>
+            <span id="oilMaxLabel" class="rng-warn">10만</span>
           </div>
           <div class="cond-dial-foot">
             <button
@@ -5237,7 +5237,7 @@
           }
         }
 
-        // 4. 오일 컨디션 (반원 잔여거리 카운트다운 계기판: 설정 교체주기(기본 100,000 KM) → 0 KM 정수 표기)
+        // 4. 오일 컨디션 (반원 적산 주행거리 계기판: 0 → 설정 교체주기(기본 100,000 KM) 정수 누적 표기)
         const cardDrive = document.getElementById("cardDrive");
         const elDist = document.getElementById("oilRemainVal");
         const elOilUnit = document.getElementById("oilUnitLabel");
@@ -5254,18 +5254,16 @@
             ptrOil.style.left = "0%";
           } else {
             cardDrive.classList.remove("is-off");
-            // 1시간(3600초) = 100KM 기준으로 설정된 오일 교체 주기(5만~15만KM, 기본 10만KM)에서 0KM까지 카운트다운
-            const usedKm = Math.max(0.0, (curOilRunSec * 100.0) / 3600.0);
+            // 1시간(3600초) = 100KM 기준으로 설정된 오일 교체 주기(5만~15만KM, 기본 10만KM) 이상 달려도 숫자는 계속 올라가고, 바늘만 오른쪽 끝(100%)에 고정!
+            const totalKm = Math.max(0.0, (curOilRunSec * 100.0) / 3600.0);
             const maxOilKm = Math.max(50000.0, savedOilMaxManKm * 10000.0);
-            const remainKmFloat = Math.max(0.0, maxOilKm - usedKm);
-            const remainKm = Math.round(remainKmFloat);
-            const remainPct = Math.max(0.0, Math.min(100.0, (remainKmFloat / maxOilKm) * 100.0));
-            elDist.innerText = remainKm.toLocaleString("en-US");
+            const pct = Math.max(0.0, Math.min(100.0, (totalKm / maxOilKm) * 100.0));
+            elDist.innerText = Math.floor(totalKm).toLocaleString("en-US");
             if (elOilUnit) elOilUnit.innerText = "KM";
-            ptrOil.style.left = remainPct.toFixed(1) + "%";
-            if (remainPct > 30.0) {
+            ptrOil.style.left = pct.toFixed(1) + "%";
+            if (totalKm < maxOilKm * 0.7) {
               elDist.style.color = "#34d399";
-            } else if (remainPct > 10.0) {
+            } else if (totalKm < maxOilKm * 0.9) {
               elDist.style.color = "#fbbf24";
             } else {
               elDist.style.color = "#f87171";
