@@ -1919,6 +1919,144 @@
         box-shadow: none;
         pointer-events: none;
       }
+      .cond-dial-card.is-off #btnBattReplace {
+        pointer-events: auto;
+        cursor: pointer;
+        color: var(--txt2);
+        border-color: rgba(148, 163, 184, 0.28);
+      }
+      /* ---------- 전국 협력업체 5칸 안내 & 광고 문의 팝업 ---------- */
+      .partner-modal-box {
+        width: min(94vw, 390px) !important;
+        max-width: 390px !important;
+        max-height: 86vh;
+        overflow-y: auto;
+        padding: 16px 14px 14px !important;
+        border-color: #f59e0b !important;
+        text-align: left !important;
+      }
+      .partner-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 8px 0 12px;
+      }
+      .partner-row {
+        background: rgba(15, 23, 42, 0.86);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 10px;
+        padding: 8px 10px;
+      }
+      .partner-row.is-active {
+        border-color: rgba(52, 211, 153, 0.42);
+        background: linear-gradient(180deg, rgba(16, 40, 56, 0.65), rgba(15, 23, 42, 0.92));
+      }
+      .partner-row.is-empty {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        border-style: dashed;
+        border-color: rgba(148, 163, 184, 0.18);
+        background: rgba(15, 23, 42, 0.45);
+      }
+      .partner-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      .partner-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        white-space: nowrap;
+      }
+      .partner-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        background: rgba(251, 191, 36, 0.18);
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        color: #fbbf24;
+        font-size: 0.74rem;
+        font-weight: 900;
+        flex-shrink: 0;
+      }
+      .partner-row.is-empty .partner-num {
+        background: rgba(148, 163, 184, 0.1);
+        border-color: rgba(148, 163, 184, 0.22);
+        color: #64748b;
+      }
+      .partner-name {
+        font-size: 0.92rem;
+        font-weight: 900;
+        color: #f8fafc;
+      }
+      .partner-loc {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #94a3b8;
+      }
+      .partner-tel {
+        font-size: 0.8rem;
+        font-weight: 900;
+        color: #34d399;
+        text-decoration: none;
+        white-space: nowrap;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(52, 211, 153, 0.12);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        flex-shrink: 0;
+      }
+      .partner-desc {
+        margin-top: 5px;
+        padding-left: 26px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: #cbd5e1;
+        word-break: keep-all;
+      }
+      .partner-empty-txt {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #64748b;
+      }
+      .partner-ad-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 11px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        background: rgba(251, 191, 36, 0.08);
+        border: 1px solid rgba(251, 191, 36, 0.32);
+      }
+      .partner-ad-label {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: #fde68a;
+        white-space: nowrap;
+      }
+      .partner-ad-label b {
+        color: #ffffff;
+        margin-left: 4px;
+      }
+      .partner-ad-tel {
+        font-size: 0.86rem;
+        font-weight: 900;
+        color: #fbbf24;
+        text-decoration: none;
+        white-space: nowrap;
+      }
 
       /* ---------- Main area ---------- */
       .main-area {
@@ -3130,45 +3268,51 @@
     </div>
 
 
-    <!-- [팝업 0-0C] 배터리 교체 / 광고 문의 모달 -->
-    <div id="battReplaceModal" class="pin-backdrop">
-      <div class="pin-box" style="border-color: #f59e0b; text-align: center">
+    <!-- [팝업 0-0C] 전국 협력업체 5칸 안내 & 광고 문의 모달 -->
+    <div id="battReplaceModal" class="pin-backdrop" onclick="if(event.target===this)closeBattReplaceModal()">
+      <div class="pin-box partner-modal-box">
         <div
           class="modal-title"
-          style="color: #fbbf24; font-size: 1.2rem; padding-bottom: 10px"
+          style="color: #fbbf24; font-size: 1.08rem; padding-bottom: 8px; text-align: center"
         >
-          📢 광고 문의
+          🔧 전국 협력업체 안내
         </div>
-        <div
-          style="
-            font-size: 1.32rem;
-            font-weight: 900;
-            letter-spacing: 0.5px;
-            color: #f8fafc;
-            margin: 10px 0 6px;
-          "
-        >
-          GMT.co
+        <div class="partner-list">
+          <div class="partner-row is-active">
+            <div class="partner-top">
+              <div class="partner-left">
+                <span class="partner-num">1</span>
+                <span class="partner-name">동양기전</span>
+                <span class="partner-loc">경남 김해</span>
+              </div>
+              <a class="partner-tel" href="tel:01038302907">010-3830-2907</a>
+            </div>
+            <div class="partner-desc">
+              발전기 판매·제작·수리, 오일교환, 배터리 교체, 캐리어·스모킹·한결·대삼
+            </div>
+          </div>
+          <div class="partner-row is-empty">
+            <span class="partner-num">2</span>
+            <span class="partner-empty-txt">협력업체 모집 중</span>
+          </div>
+          <div class="partner-row is-empty">
+            <span class="partner-num">3</span>
+            <span class="partner-empty-txt">협력업체 모집 중</span>
+          </div>
+          <div class="partner-row is-empty">
+            <span class="partner-num">4</span>
+            <span class="partner-empty-txt">협력업체 모집 중</span>
+          </div>
+          <div class="partner-row is-empty">
+            <span class="partner-num">5</span>
+            <span class="partner-empty-txt">협력업체 모집 중</span>
+          </div>
         </div>
-        <a
-          href="tel:01047495919"
-          style="
-            display: inline-block;
-            font-size: 1.24rem;
-            font-weight: 900;
-            letter-spacing: 0.6px;
-            color: #34d399;
-            text-decoration: none;
-            padding: 6px 14px;
-            margin-bottom: 6px;
-            border-radius: 10px;
-            background: rgba(52, 211, 153, 0.1);
-            border: 1px solid rgba(52, 211, 153, 0.35);
-          "
-        >
-          010-4749-5919
-        </a>
-        <div class="pin-btn-row" style="grid-template-columns: 1fr">
+        <div class="partner-ad-footer">
+          <span class="partner-ad-label">📢 광고 문의<b>GMT.co</b></span>
+          <a class="partner-ad-tel" href="tel:01047495919">010-4749-5919</a>
+        </div>
+        <div class="pin-btn-row" style="grid-template-columns: 1fr; margin-top: 0">
           <button type="button" class="btn-modal-confirm" onclick="closeBattReplaceModal()">
             닫기
           </button>
@@ -5875,8 +6019,6 @@
         document.getElementById("schedSafetyModal").classList.remove("show");
         document.getElementById("schedTimeModal").classList.remove("show");
         document.getElementById("schedCancelModal").classList.remove("show");
-        const brm = document.getElementById("battReplaceModal");
-        if (brm) brm.classList.remove("show");
 
         setControlsEnabled(false);
         updateTopBarUI();
@@ -6565,7 +6707,7 @@
       }
 
       function openBattReplaceModal() {
-        if (!isConnected || sysLocked) return;
+        if (sysLocked) return;
         document.getElementById("battReplaceModal").classList.add("show");
       }
 
