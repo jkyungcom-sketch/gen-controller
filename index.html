@@ -1962,17 +1962,16 @@
       }
       .partner-top {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        flex-wrap: nowrap;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
       }
       .partner-left {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 6px;
         min-width: 0;
-        white-space: nowrap;
       }
       .partner-num {
         display: inline-flex;
@@ -2004,16 +2003,18 @@
         color: #94a3b8;
       }
       .partner-tel {
-        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        margin-left: 26px;
+        font-size: 0.86rem;
         font-weight: 900;
         color: #34d399;
         text-decoration: none;
         white-space: nowrap;
-        padding: 3px 8px;
+        padding: 3px 10px;
         border-radius: 999px;
         background: rgba(52, 211, 153, 0.12);
         border: 1px solid rgba(52, 211, 153, 0.35);
-        flex-shrink: 0;
       }
       .partner-desc {
         margin-top: 5px;
@@ -2031,31 +2032,37 @@
       }
       .partner-ad-footer {
         display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 9px 11px;
+        gap: 6px;
+        padding: 10px 12px;
         margin-bottom: 10px;
         border-radius: 10px;
         background: rgba(251, 191, 36, 0.08);
         border: 1px solid rgba(251, 191, 36, 0.32);
+        text-align: center;
       }
       .partner-ad-label {
-        font-size: 0.8rem;
+        font-size: 0.86rem;
         font-weight: 800;
         color: #fde68a;
-        white-space: nowrap;
       }
       .partner-ad-label b {
         color: #ffffff;
-        margin-left: 4px;
+        margin-left: 6px;
       }
       .partner-ad-tel {
-        font-size: 0.86rem;
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.94rem;
         font-weight: 900;
         color: #fbbf24;
         text-decoration: none;
         white-space: nowrap;
+        padding: 4px 14px;
+        border-radius: 999px;
+        background: rgba(251, 191, 36, 0.14);
+        border: 1px solid rgba(251, 191, 36, 0.4);
       }
 
       /* ---------- Main area ---------- */
@@ -3286,7 +3293,7 @@
                 <span class="partner-name">동양기전</span>
                 <span class="partner-loc">경남 김해</span>
               </div>
-              <a class="partner-tel" href="tel:01038302907">010-3830-2907</a>
+              <a class="partner-tel" href="tel:01038302907">📞 010-3830-2907</a>
             </div>
             <div class="partner-desc">
               발전기 판매·제작·수리, 오일교환, 배터리 교체, 캐리어·스모킹·한결·대삼
@@ -3311,7 +3318,7 @@
         </div>
         <div id="partnerAdFooter" class="partner-ad-footer">
           <span class="partner-ad-label">📢 광고 문의<b>GMT.co</b></span>
-          <a class="partner-ad-tel" href="tel:01047495919">010-4749-5919</a>
+          <a class="partner-ad-tel" href="tel:01047495919">📞 010-4749-5919</a>
         </div>
         <div class="pin-btn-row" style="grid-template-columns: 1fr; margin-top: 0">
           <button type="button" class="btn-modal-confirm" onclick="closeBattReplaceModal()">
@@ -6773,7 +6780,7 @@
               if (slot.tel) {
                 const telA = document.createElement("a");
                 telA.className = "partner-tel";
-                telA.textContent = String(slot.tel).trim();
+                telA.textContent = "📞 " + String(slot.tel).trim();
                 const href = cleanTelHref(slot.tel);
                 if (href) telA.setAttribute("href", href);
                 top.appendChild(telA);
@@ -6813,7 +6820,7 @@
           if (data.ad.tel) {
             const telA = document.createElement("a");
             telA.className = "partner-ad-tel";
-            telA.textContent = String(data.ad.tel).trim();
+            telA.textContent = "📞 " + String(data.ad.tel).trim();
             const href = cleanTelHref(data.ad.tel);
             if (href) telA.setAttribute("href", href);
             adEl.appendChild(telA);
