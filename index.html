@@ -370,6 +370,7 @@
       body.mode-basic #manualBellRow,
       body.mode-basic #reserveBlock,
       body.mode-basic #schedStartBlock,
+      body.mode-basic #condDialRow,
       body.mode-basic #cardBattCond,
       body.mode-basic #cardFuel,
       body.mode-basic #cardDrive,
@@ -1811,6 +1812,101 @@
 
       .oil-card { width: 100%; max-width: 420px; margin-bottom: 10px; }
       .oil-card .cond-top { gap: 8px; }
+      /* ---------- Bottom 3 Condition Dials (연료량 · 오일 · 시동 배터리) ---------- */
+      .cond-dial-row { margin-bottom: 0; }
+      .cond-dial-card {
+        display: flex;
+        flex-direction: column;
+        padding: 9px 6px 8px;
+      }
+      .cond-dial-card .dial-head { margin-bottom: 6px; min-height: 17px; }
+      .cond-dial-card .dial-head .cond-title {
+        font-size: clamp(10.5px, 3vw, 12px);
+        white-space: nowrap;
+      }
+      .cond-dial-card .dial-needle {
+        transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .dial-arc-fuel {
+        background: conic-gradient(
+          from -90deg at 50% 100%,
+          #ff4d5e 0deg,
+          #ff4d5e 18deg,
+          #ffb020 42deg,
+          #10e0a0 68deg,
+          #10e0a0 180deg,
+          transparent 180deg
+        );
+      }
+      .dial-arc-oil {
+        background: conic-gradient(
+          from -90deg at 50% 100%,
+          #ff4d5e 0deg,
+          #ff4d5e 18deg,
+          #ffb020 42deg,
+          #10e0a0 68deg,
+          #10e0a0 180deg,
+          transparent 180deg
+        );
+      }
+      .dial-arc-battcond {
+        background: conic-gradient(
+          from -90deg at 50% 100%,
+          #ff4d5e 0deg,
+          #ff4d5e 64deg,
+          #ffb020 82deg,
+          #ffb020 98deg,
+          #10e0a0 114deg,
+          #10e0a0 180deg,
+          transparent 180deg
+        );
+      }
+      .cond-dial-card .dial-readout {
+        margin-top: 9px;
+        gap: 2px;
+        white-space: nowrap;
+      }
+      .cond-dial-card .cond-val {
+        font-size: clamp(13px, 4.1vw, 17px);
+        letter-spacing: -0.4px;
+        white-space: nowrap;
+      }
+      .cond-dial-card .cond-unit {
+        font-size: clamp(9px, 2.7vw, 11px);
+        white-space: nowrap;
+      }
+      .cond-dial-card .dial-range {
+        margin-top: 4px;
+        font-size: clamp(9px, 2.5vw, 10.5px);
+        flex-wrap: nowrap;
+        white-space: nowrap;
+      }
+      .cond-dial-card .rng-warn { color: #fca5a5; }
+      .cond-dial-card .rng-ok   { color: #6ee7b7; }
+      .cond-dial-card.is-off .rng-warn,
+      .cond-dial-card.is-off .rng-ok { color: #2c384b; }
+      .cond-dial-foot {
+        margin-top: auto;
+        padding-top: 7px;
+        width: 100%;
+      }
+      .cond-dial-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 26px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #ffb020, #f08a00);
+        color: #1a1100;
+        border: 1px solid rgba(255, 224, 140, 0.7);
+        box-shadow: 0 2px 10px rgba(255, 176, 32, 0.4);
+        font-size: clamp(11px, 3vw, 12.5px);
+        font-weight: 800;
+        line-height: 1;
+        white-space: nowrap;
+      }
 
       /* ---------- Main area ---------- */
       .main-area {
@@ -2804,84 +2900,102 @@
         </div>
       </div>
 
-      <!-- 배터리 컨디션 -->
-      <div id="cardBattCond" class="cond-card oil-card is-off">
-        <div class="cond-top">
-          <span class="cond-title">배터리 컨디션</span>
-          <div class="cond-val-wrap">
+      <!-- 하단 컨디션 3계기판 (연료량 / 오일 / 시동 배터리) -->
+      <div id="condDialRow" class="dial-row cond-dial-row">
+        <!-- 연료 컨디션 (승용차 E─F 잔량 계기판) -->
+        <div id="cardFuel" class="cond-card dial-card cond-dial-card is-off">
+          <div class="dial-head">
+            <span class="cond-title">연료량</span>
+          </div>
+          <div class="dial">
+            <div class="dial-arc dial-arc-fuel"></div>
+            <div class="dial-avg"></div>
+            <div class="dial-needle"></div>
+            <div class="dial-hub"></div>
+            <div id="ptrFuel" class="dial-ptr" style="left: 0%"></div>
+          </div>
+          <div class="dial-readout">
+            <span id="fuelUsedVal" class="cond-val">0.00</span>
+            <span class="cond-unit">L</span>
+          </div>
+          <div class="dial-range">
+            <span class="rng-warn">E</span>
+            <span id="fuelMaxLabel" class="rng-ok">F 200L</span>
+          </div>
+          <div class="cond-dial-foot">
+            <button
+              type="button"
+              id="btnFuelCharge"
+              class="btn-fuel-charge cond-dial-btn"
+              onclick="openFuelResetModal()"
+            >
+              충전
+            </button>
+          </div>
+        </div>
+
+        <!-- 오일 컨디션 (0 → 교체주기 누적 계기판) -->
+        <div id="cardDrive" class="cond-card dial-card cond-dial-card is-off">
+          <div class="dial-head">
+            <span class="cond-title">오일</span>
+          </div>
+          <div class="dial">
+            <div class="dial-arc dial-arc-oil"></div>
+            <div class="dial-avg"></div>
+            <div class="dial-needle"></div>
+            <div class="dial-hub"></div>
+            <div id="ptrOil" class="dial-ptr" style="left: 0%"></div>
+          </div>
+          <div class="dial-readout">
+            <span id="oilRemainVal" class="cond-val">0</span>
+            <span id="oilUnitLabel" class="cond-unit">KM</span>
+          </div>
+          <div class="dial-range">
+            <span class="rng-warn">교환</span>
+            <span id="oilMaxLabel" class="rng-ok">10만</span>
+          </div>
+          <div class="cond-dial-foot">
+            <button
+              type="button"
+              id="btnOilChange"
+              class="btn-fuel-charge cond-dial-btn"
+              onclick="openOilResetModal()"
+            >
+              교환
+            </button>
+          </div>
+        </div>
+
+        <!-- 배터리 컨디션 (시동시 최저 전압 계기판) -->
+        <div id="cardBattCond" class="cond-card dial-card cond-dial-card is-off">
+          <div class="dial-head">
+            <span class="cond-title">시동시 전압</span>
+          </div>
+          <div class="dial">
+            <div class="dial-arc dial-arc-battcond"></div>
+            <div class="dial-avg"></div>
+            <div class="dial-needle"></div>
+            <div class="dial-hub"></div>
+            <div id="ptrBattCond" class="dial-ptr" style="left: 0%"></div>
+          </div>
+          <div class="dial-readout">
             <span id="crankVoltVal" class="cond-val">0.0</span>
             <span class="cond-unit">V</span>
           </div>
-          <span class="cond-sub-note">시동시 전압</span>
-        </div>
-        <div class="batt-drop-scale-head">
-          <span class="batt-scale-end">4V</span>
-          <div class="batt-drop-ticks" aria-hidden="true">
-            <i class="maj"></i><i></i><i></i><i></i><i></i><i class="maj"></i><i></i><i></i><i></i><i></i><i class="maj"></i><i></i><i></i><i></i><i></i><i class="maj"></i><i></i><i></i><i></i><i></i><i class="maj"></i>
+          <div class="dial-range">
+            <span class="bd-lbl bd-lbl-1 rng-warn">교체</span>
+            <span class="bd-lbl bd-lbl-3 rng-ok">정상</span>
           </div>
-          <span class="batt-scale-end">15V</span>
-        </div>
-        <div class="gauge-track-battdrop">
-          <div id="ptrBattCond" class="gauge-pointer" style="left: 0%"></div>
-        </div>
-        <div class="gauge-labels batt-cond-labels">
-          <span class="bd-lbl bd-lbl-1">교체필요</span>
-          <span class="center-lbl bd-lbl bd-lbl-2">보통</span>
-          <span class="bd-lbl bd-lbl-3">양호</span>
-        </div>
-      </div>
-
-      <!-- 연료 컨디션 -->
-      <div id="cardFuel" class="cond-card oil-card is-off">
-        <div class="cond-top">
-          <span class="cond-title">연료 컨디션</span>
-          <div class="cond-val-wrap">
-            <span id="fuelUsedVal" class="cond-val">0.0</span>
-            <span class="cond-unit">L</span>
+          <div class="cond-dial-foot">
+            <button
+              type="button"
+              id="btnBattReplace"
+              class="btn-fuel-charge cond-dial-btn bd-lbl bd-lbl-2"
+              onclick="openBattReplaceModal()"
+            >
+              교체
+            </button>
           </div>
-          <button
-            type="button"
-            id="btnFuelCharge"
-            class="btn-fuel-charge"
-            onclick="openFuelResetModal()"
-          >
-            충전
-          </button>
-        </div>
-        <div class="gauge-track-burn">
-          <div id="ptrFuel" class="gauge-pointer" style="left: 0%"></div>
-        </div>
-        <div class="gauge-labels">
-          <span>0L</span>
-          <span class="center-lbl">연료 소모량</span>
-          <span id="fuelMaxLabel">200L</span>
-        </div>
-      </div>
-
-      <!-- 오일 컨디션 -->
-      <div id="cardDrive" class="cond-card oil-card is-off">
-        <div class="cond-top">
-          <span class="cond-title">오일 컨디션</span>
-          <div class="cond-val-wrap">
-            <span id="oilRemainVal" class="cond-val">0.0</span>
-            <span class="cond-unit">KM</span>
-          </div>
-          <button
-            type="button"
-            id="btnOilChange"
-            class="btn-fuel-charge"
-            onclick="openOilResetModal()"
-          >
-            교환
-          </button>
-        </div>
-        <div class="gauge-track-burn">
-          <div id="ptrOil" class="gauge-pointer" style="left: 0%"></div>
-        </div>
-        <div class="gauge-labels">
-          <span>0KM</span>
-          <span class="center-lbl">주행 거리</span>
-          <span id="oilMaxLabel">10만KM</span>
         </div>
       </div>
 
@@ -2998,6 +3112,53 @@
           </button>
           <button class="btn-modal-confirm" onclick="confirmOilResetModal()">
             확인
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- [팝업 0-0C] 배터리 교체 / 광고 문의 모달 -->
+    <div id="battReplaceModal" class="pin-backdrop">
+      <div class="pin-box" style="border-color: #f59e0b; text-align: center">
+        <div
+          class="modal-title"
+          style="color: #fbbf24; font-size: 1.2rem; padding-bottom: 10px"
+        >
+          📢 광고 문의
+        </div>
+        <div
+          style="
+            font-size: 1.32rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            color: #f8fafc;
+            margin: 10px 0 6px;
+          "
+        >
+          GMT.co
+        </div>
+        <a
+          href="tel:01047495919"
+          style="
+            display: inline-block;
+            font-size: 1.24rem;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            color: #34d399;
+            text-decoration: none;
+            padding: 6px 14px;
+            margin-bottom: 6px;
+            border-radius: 10px;
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+          "
+        >
+          010-4749-5919
+        </a>
+        <div class="pin-btn-row" style="grid-template-columns: 1fr">
+          <button type="button" class="btn-modal-confirm" onclick="closeBattReplaceModal()">
+            닫기
           </button>
         </div>
       </div>
@@ -5076,30 +5237,35 @@
           }
         }
 
-        // 4. 오일 컨디션 (중간 소수점 1자리 KM 표시 + 오른쪽 [교환] 버튼 + 하단 0~설정한 오일 교체 주기(만KM) 슬라이더 게이지)
+        // 4. 오일 컨디션 (반원 잔여거리 카운트다운 계기판: 설정 교체주기(기본 100,000 KM) → 0 KM 정수 표기)
         const cardDrive = document.getElementById("cardDrive");
         const elDist = document.getElementById("oilRemainVal");
+        const elOilUnit = document.getElementById("oilUnitLabel");
         const ptrOil = document.getElementById("ptrOil");
         const elOilMax = document.getElementById("oilMaxLabel");
         if (elOilMax) {
-          elOilMax.innerText = `${savedOilMaxManKm}만KM`;
+          elOilMax.innerText = `${savedOilMaxManKm}만`;
         }
         if (cardDrive && elDist && ptrOil) {
           if (!isConnected || sysLocked) {
             cardDrive.classList.add("is-off");
-            elDist.innerText = "0.0";
+            elDist.innerText = "0";
+            if (elOilUnit) elOilUnit.innerText = "KM";
             ptrOil.style.left = "0%";
           } else {
             cardDrive.classList.remove("is-off");
-            // 1시간(3600초) = 100KM 기준으로 설정된 오일 교체 주기(5만~15만KM, 기본 10만KM) 이상 달려도 숫자는 계속 올라가고, 슬라이더 포인터만 오른쪽 끝(100%)에 고정!
-            const totalKm = Math.max(0.0, (curOilRunSec * 100.0) / 3600.0);
+            // 1시간(3600초) = 100KM 기준으로 설정된 오일 교체 주기(5만~15만KM, 기본 10만KM)에서 0KM까지 카운트다운
+            const usedKm = Math.max(0.0, (curOilRunSec * 100.0) / 3600.0);
             const maxOilKm = Math.max(50000.0, savedOilMaxManKm * 10000.0);
-            const pct = Math.max(0.0, Math.min(100.0, (totalKm / maxOilKm) * 100.0));
-            elDist.innerText = totalKm.toFixed(1);
-            ptrOil.style.left = pct.toFixed(1) + "%";
-            if (totalKm < maxOilKm * 0.7) {
+            const remainKmFloat = Math.max(0.0, maxOilKm - usedKm);
+            const remainKm = Math.round(remainKmFloat);
+            const remainPct = Math.max(0.0, Math.min(100.0, (remainKmFloat / maxOilKm) * 100.0));
+            elDist.innerText = remainKm.toLocaleString("en-US");
+            if (elOilUnit) elOilUnit.innerText = "KM";
+            ptrOil.style.left = remainPct.toFixed(1) + "%";
+            if (remainPct > 30.0) {
               elDist.style.color = "#34d399";
-            } else if (totalKm < maxOilKm * 0.9) {
+            } else if (remainPct > 10.0) {
               elDist.style.color = "#fbbf24";
             } else {
               elDist.style.color = "#f87171";
@@ -5107,29 +5273,30 @@
           }
         }
 
-        // 5. 연료 컨디션 (중간 소수점 1자리 L 표시 + 오른쪽 [충전] 버튼 + 하단 0~설정탱크용량L 슬라이더 게이지)
+        // 5. 연료 컨디션 (승용차 E─F 잔량 반원 계기판: 만땅(F)에서 운전할수록 남은 연료(L)가 E쪽으로 감소)
         const cardFuel = document.getElementById("cardFuel");
         const elFuel = document.getElementById("fuelUsedVal");
         const ptrFuel = document.getElementById("ptrFuel");
         const elFuelMax = document.getElementById("fuelMaxLabel");
         if (elFuelMax) {
-          elFuelMax.innerText = `${savedTankCapLiters}L`;
+          elFuelMax.innerText = `F ${savedTankCapLiters}L`;
         }
         if (cardFuel && elFuel && ptrFuel) {
           if (!isConnected || sysLocked) {
             cardFuel.classList.add("is-off");
-            elFuel.innerText = "0.0";
+            elFuel.innerText = "0.00";
             ptrFuel.style.left = "0%";
           } else {
             cardFuel.classList.remove("is-off");
             const usedLiters = Math.max(0.0, (curFuelRunSec * savedFuelRateLph) / 3600.0);
             const capL = Math.max(100.0, savedTankCapLiters);
-            const fuelPct = Math.max(0.0, Math.min(100.0, (usedLiters / capL) * 100.0));
-            elFuel.innerText = usedLiters.toFixed(1);
-            ptrFuel.style.left = fuelPct.toFixed(1) + "%";
-            if (usedLiters < capL * 0.7) {
+            const remainLiters = Math.max(0.0, capL - usedLiters);
+            const remainPct = Math.max(0.0, Math.min(100.0, (remainLiters / capL) * 100.0));
+            elFuel.innerText = remainLiters.toFixed(2);
+            ptrFuel.style.left = remainPct.toFixed(1) + "%";
+            if (remainPct > 30.0) {
               elFuel.style.color = "#34d399";
-            } else if (usedLiters < capL * 0.9) {
+            } else if (remainPct > 10.0) {
               elFuel.style.color = "#fbbf24";
             } else {
               elFuel.style.color = "#f87171";
@@ -5698,6 +5865,8 @@
         document.getElementById("schedSafetyModal").classList.remove("show");
         document.getElementById("schedTimeModal").classList.remove("show");
         document.getElementById("schedCancelModal").classList.remove("show");
+        const brm = document.getElementById("battReplaceModal");
+        if (brm) brm.classList.remove("show");
 
         setControlsEnabled(false);
         updateTopBarUI();
@@ -5725,6 +5894,7 @@
         document.getElementById("pinModal").classList.remove("show");
         document.getElementById("fuelResetModal").classList.remove("show");
         document.getElementById("oilResetModal").classList.remove("show");
+        document.getElementById("battReplaceModal").classList.remove("show");
         document.getElementById("btOffModal").classList.remove("show");
         document.getElementById("errModal").classList.add("show");
         if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
@@ -6382,6 +6552,15 @@
         curOilRunSec = 0;
         updateConditionUI();
         await sendBleCmd("OIL_0");
+      }
+
+      function openBattReplaceModal() {
+        if (!isConnected || sysLocked) return;
+        document.getElementById("battReplaceModal").classList.add("show");
+      }
+
+      function closeBattReplaceModal() {
+        document.getElementById("battReplaceModal").classList.remove("show");
       }
 
       // ★ 블루투스 미연결 시: 설정 창 내부 슬라이더 및 [확인] 버튼 비활성화, [다른 발전기 선택] 및 [취소]만 활성화!
@@ -7428,6 +7607,8 @@
         document.getElementById("schedSafetyModal").classList.remove("show");
         document.getElementById("schedTimeModal").classList.remove("show");
         document.getElementById("schedCancelModal").classList.remove("show");
+        const brm = document.getElementById("battReplaceModal");
+        if (brm) brm.classList.remove("show");
 
         setControlsEnabled(false);
         updateTopBarUI();
@@ -7504,18 +7685,18 @@
       }
 
       function battCondColor(v) {
-        // 연료/오일과 같은 신호등 규칙: 초록(양호) / 노랑(보통) / 빨강(교체필요) - 슬라이더 구간(40%·61%)과 동일
+        // 연료/오일과 같은 신호등 규칙 (5V~14V 기준, 정중앙 9.5V): 8.5V 미만 빨강 / 8.5~10.0V 노랑 / 10.0V 이상 초록
         if (!v || v < 4.0) return "#34d399";
         const pct = calcCrankDropPercent(v);
-        if (pct < 40.0) return "#f87171";
-        if (pct < 61.0) return "#fbbf24";
+        if (pct < 39.0) return "#f87171";
+        if (pct < 56.0) return "#fbbf24";
         return "#34d399";
       }
 
       function calcCrankDropPercent(v) {
-        if (!v || v <= 4.0) return 0.0;
-        if (v >= 15.0) return 100.0;
-        return ((v - 4.0) / (15.0 - 4.0)) * 100.0;
+        if (!v || v <= 5.0) return 0.0;
+        if (v >= 14.0) return 100.0;
+        return ((v - 5.0) / (14.0 - 5.0)) * 100.0;
       }
 
       function triggerBattCondPerformance(minVolt, alreadyAveraged = false) {
@@ -7671,7 +7852,7 @@
           new MutationObserver(sync).observe(p, { attributes: true, attributeFilter: ["style"] });
           sync();
         }
-        ["ptrVolt", "ptrFreq", "ptrBatt"].forEach(bind);
+        ["ptrVolt", "ptrFreq", "ptrBatt", "ptrFuel", "ptrOil", "ptrBattCond"].forEach(bind);
       })();
 
       function updateHero() {
