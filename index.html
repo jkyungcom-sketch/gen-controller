@@ -2816,9 +2816,161 @@
         margin-top: auto;
       }
       .w7-close-btn:active { opacity: 0.8; }
+
+      /* ---------- [12/26] 최상단 미등록 안내 배너 & 정품 고객 등록 팝업 ---------- */
+      .unreg-banner {
+        width: 100%;
+        max-width: 420px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px 7px 12px;
+        margin-bottom: 8px;
+        border-radius: 12px;
+        border: 1px solid rgba(251, 191, 36, 0.55);
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(146, 64, 14, 0.28));
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      }
+      .unreg-banner.is-hidden { display: none !important; }
+      .unreg-msg {
+        font-size: clamp(12px, 3.4vw, 13.5px);
+        font-weight: 800;
+        color: #fef3c7;
+        white-space: nowrap;
+        letter-spacing: -0.2px;
+      }
+      .unreg-btn {
+        flex-shrink: 0;
+        padding: 6px 12px;
+        border-radius: 9px;
+        border: 1px solid rgba(254, 240, 138, 0.75);
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        color: #1c1100;
+        font-size: clamp(11.5px, 3.2vw, 12.8px);
+        font-weight: 900;
+        line-height: 1.1;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+        transition: transform 0.08s;
+      }
+      .unreg-btn:active { transform: scale(0.95); }
+
+      .cust-reg-box {
+        width: min(94vw, 390px) !important;
+        max-width: 390px !important;
+        max-height: 88vh;
+        overflow-y: auto;
+        padding: 18px 15px 15px !important;
+        border-color: #f59e0b !important;
+        text-align: left !important;
+      }
+      .cust-reg-sub {
+        text-align: center;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #fde68a;
+        background: rgba(251, 191, 36, 0.1);
+        border: 1px solid rgba(251, 191, 36, 0.3);
+        border-radius: 10px;
+        padding: 8px 10px;
+        margin: 8px 0 12px;
+        word-break: keep-all;
+      }
+      .cust-reg-field { margin-bottom: 12px; }
+      .cust-reg-label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: #cbd5e1;
+        margin-bottom: 6px;
+      }
+      .cust-reg-input {
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.38);
+        background: #0a101c;
+        color: #f8fafc;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        outline: none;
+        box-sizing: border-box;
+      }
+      .cust-reg-input:focus {
+        border-color: #fbbf24;
+        box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22);
+      }
+      .cust-brand-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .cust-brand-btn {
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid var(--line2);
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        color: var(--txt2);
+        font-size: 0.9rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .cust-brand-btn.is-selected {
+        border-color: #fbbf24;
+        background: rgba(251, 191, 36, 0.18);
+        color: #fef3c7;
+        box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
+      }
+      .cust-custom-wrap {
+        margin-top: 8px;
+        display: none;
+      }
+      .cust-custom-wrap.show { display: block; }
+      .cust-agree-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 10px 11px;
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.78);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        margin-bottom: 12px;
+        cursor: pointer;
+      }
+      .cust-agree-row input[type="checkbox"] {
+        width: 19px;
+        height: 19px;
+        margin-top: 1px;
+        accent-color: #fbbf24;
+        flex-shrink: 0;
+      }
+      .cust-agree-row span {
+        font-size: 0.78rem;
+        font-weight: 700;
+        line-height: 1.45;
+        color: #cbd5e1;
+        word-break: keep-all;
+      }
+      #btnCustRegSubmit:disabled {
+        opacity: 0.38;
+        pointer-events: none;
+        filter: grayscale(40%);
+      }
     </style>
   </head>
   <body>
+    <!-- 최상단 미등록 안내 배너 (정품 등록 완료 시 자동 숨김) -->
+    <div id="unregBanner" class="unreg-banner">
+      <span class="unreg-msg">⚠️ 미등록 제품입니다</span>
+      <button type="button" id="btnOpenCustReg" class="unreg-btn" onclick="openCustomerRegModal()">
+        정품 등록
+      </button>
+    </div>
+
     <!-- 상단 헤더 -->
     <div class="header">
       <button
@@ -3323,6 +3475,74 @@
         <div class="pin-btn-row" style="grid-template-columns: 1fr; margin-top: 0">
           <button type="button" class="btn-modal-confirm" onclick="closeBattReplaceModal()">
             닫기
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- [팝업 0-0D] 정품 고객 등록 모달 (1년 무상 A/S) -->
+    <div id="customerRegModal" class="pin-backdrop" onclick="if(event.target===this)closeCustomerRegModal()">
+      <div class="pin-box cust-reg-box">
+        <div
+          class="modal-title"
+          style="color: #fbbf24; font-size: 1.12rem; padding-bottom: 8px; text-align: center"
+        >
+          🛡️ 정품 고객 등록
+        </div>
+        <div class="cust-reg-sub">
+          1년 무상 A/S 보증 등록을 위해 정보를 입력해 주세요.
+        </div>
+
+        <div class="cust-reg-field">
+          <label class="cust-reg-label" for="custRegPhone">전화번호</label>
+          <input
+            id="custRegPhone"
+            class="cust-reg-input"
+            type="tel"
+            inputmode="numeric"
+            maxlength="13"
+            placeholder="010-0000-0000"
+            oninput="onCustRegPhoneInput(this)"
+          />
+          <div id="custPhoneErr" style="display:none;color:#f87171;font-size:0.77rem;font-weight:700;margin-top:5px;"></div>
+          <div style="margin-top:7px;padding:7px 9px;border-radius:8px;background:rgba(245,158,11,0.11);border:1px solid rgba(245,158,11,0.36);color:#fde68a;font-size:0.73rem;line-height:1.45;word-break:keep-all;">
+            ⚠️ <strong>허위·타인 번호</strong> 입력 시 정품 등록이 해제되며, <strong>1년 무상 A/S 혜택에서 제외</strong>될 수 있습니다.<br />
+            <span style="color:#cbd5e1;">(A/S 접수 시 등록된 번호로 본인 확인이 진행됩니다.)</span>
+          </div>
+        </div>
+
+        <div class="cust-reg-field">
+          <span class="cust-reg-label">발전기 제품 선택</span>
+          <div id="custBrandGrid" class="cust-brand-grid">
+            <button type="button" class="cust-brand-btn" data-brand="써머킹" onclick="selectCustBrand('써머킹')">써머킹</button>
+            <button type="button" class="cust-brand-btn" data-brand="캐리어" onclick="selectCustBrand('캐리어')">캐리어</button>
+            <button type="button" class="cust-brand-btn" data-brand="기타" onclick="selectCustBrand('기타')">기타</button>
+            <button type="button" class="cust-brand-btn" data-brand="직접입력" onclick="selectCustBrand('직접입력')">직접입력</button>
+          </div>
+          <div id="custCustomWrap" class="cust-custom-wrap">
+            <input
+              id="custRegCustomBrand"
+              class="cust-reg-input"
+              type="text"
+              maxlength="24"
+              placeholder="발전기 제품명을 직접 입력하세요"
+              oninput="syncCustRegSubmitState()"
+            />
+          </div>
+        </div>
+
+        <label class="cust-agree-row">
+          <input id="custRegAgree" type="checkbox" onchange="syncCustRegSubmitState()" />
+          <span>1년 무상 A/S 및 점검 안내를 위한 연락처 수집·이용에 동의합니다.</span>
+        </label>
+
+        <div class="pin-btn-row" style="margin-top: 0">
+          <button type="button" class="btn-modal-cancel" onclick="closeCustomerRegModal()">
+            취소
+          </button>
+          <button type="button" id="btnCustRegSubmit" class="btn-modal-confirm" onclick="submitCustomerReg()" disabled>
+            등록하기
           </button>
         </div>
       </div>
@@ -3886,6 +4106,23 @@
         <div class="pin-btn-row" style="margin-top: 14px;">
           <button type="button" class="btn-modal-cancel" onclick="closeUiModeModal()">취소</button>
           <button type="button" class="btn-modal-confirm" onclick="confirmUiModeModal()">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- [팝업 0-0K] 미등록 상태에서 고급모드 선택 시 정품 등록 안내창 -->
+    <div id="proGateModal" class="pin-backdrop" style="z-index: 10010;">
+      <div class="pin-box" style="max-width: 340px;">
+        <div class="modal-title" style="font-size: 1.12rem; padding-bottom: 8px;">🔒 정품 등록 안내</div>
+        <div style="font-size: 0.9rem; line-height: 1.55; color: #e2e8f0; text-align: center; padding: 6px 2px 4px; word-break: keep-all;">
+          <strong style="color: #fde047;">고급모드</strong>는 정품 등록 후<br />사용하실 수 있습니다.<br />
+          <span style="font-size: 0.82rem; color: #94a3b8; display: block; margin-top: 6px;">
+            시동 예약 · 자동 꺼짐 · 오일/연료 관리 기능은<br />무료 정품 등록(1년 무상 A/S) 후 바로 열립니다.
+          </span>
+        </div>
+        <div class="pin-btn-row" style="margin-top: 16px;">
+          <button type="button" class="btn-modal-cancel" onclick="closeProGateModal()">닫기</button>
+          <button type="button" class="btn-modal-confirm" onclick="goCustRegFromProGate()">🛡️ 정품 등록</button>
         </div>
       </div>
     </div>
@@ -6055,6 +6292,8 @@
         document.getElementById("fuelResetModal").classList.remove("show");
         document.getElementById("oilResetModal").classList.remove("show");
         document.getElementById("battReplaceModal").classList.remove("show");
+        const crmLock = document.getElementById("customerRegModal");
+        if (crmLock) crmLock.classList.remove("show");
         document.getElementById("btOffModal").classList.remove("show");
         document.getElementById("errModal").classList.add("show");
         if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
@@ -6279,6 +6518,7 @@
             if (exitCountdownTimer || document.getElementById("exitModal").classList.contains("show")) {
               updateExitModalMessage();
             }
+            if (typeof maybeSendCustomerTelemetry === "function") maybeSendCustomerTelemetry();
           }
         } else {
           try {
@@ -6883,6 +7123,339 @@
       function closeBattReplaceModal() {
         document.getElementById("battReplaceModal").classList.remove("show");
       }
+      // ★ [12/26] 정품 고객 등록 · 발전기(GMT-XXXX) 중심 초경량 현황 연동 (하루 1~2회 · 가동 60초↑ 4대 진단 · BLE 무간섭)
+      const STORAGE_KEY_CUST_REG = "jkyung_customer_reg_v1";
+      const STORAGE_KEY_LAST_CHECKIN_KEY = "jkyung_last_checkin_v1";
+      const STORAGE_KEY_REG_DEVS = "jkyung_reg_devs_v1";
+      const CUSTOMER_API_BASE = "https://gen.138.2.30.11.sslip.io";
+      let custSelectedBrand = "";
+      let lastTeleAttemptMs = 0;
+      let custSyncInFlight = false;
+      let custTeleInFlight = false;
+      let regStatusCheckedDev = "";
+
+      function getKnownRegisteredDevs() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(STORAGE_KEY_REG_DEVS) || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      }
+
+      function isDeviceKnownRegistered(devName) {
+        if (!devName) return false;
+        const up = String(devName).trim().toUpperCase();
+        return getKnownRegisteredDevs().includes(up);
+      }
+
+      function markDeviceKnownRegistered(devName, isReg) {
+        if (!devName) return;
+        const up = String(devName).trim().toUpperCase();
+        let arr = getKnownRegisteredDevs().filter((x) => x !== up);
+        if (isReg) {
+          arr.push(up);
+          if (arr.length > 30) arr = arr.slice(-30);
+        }
+        try { localStorage.setItem(STORAGE_KEY_REG_DEVS, JSON.stringify(arr)); } catch (e) {}
+      }
+
+      function applyServerRegState(devName, res) {
+        if (!devName || !res || !res.ok) return;
+        if (res.force_unreg) {
+          markDeviceKnownRegistered(devName, false);
+          try { localStorage.removeItem(STORAGE_KEY_CUST_REG); } catch (e) {}
+          syncUnregBannerUI();
+          return;
+        }
+        if (typeof res.registered === "boolean") {
+          markDeviceKnownRegistered(devName, res.registered);
+          syncUnregBannerUI();
+        }
+      }
+
+      async function checkDeviceRegStatusOnce() {
+        const devName = getActiveGeneratorName();
+        if (!devName) return;
+        let timer = null;
+        try {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          if (ctrl) timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 3000);
+          const url = CUSTOMER_API_BASE + "/api/customer/status?device=" + encodeURIComponent(devName) + "&v=" + Date.now();
+          const r = await fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+          if (!r.ok) return;
+          const d = await r.json();
+          applyServerRegState(devName, d);
+        } catch (e) {
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      function getActiveGeneratorName() {
+        try {
+          if (typeof bleDevice !== "undefined" && bleDevice && bleDevice.name) {
+            const n = typeof sanitizeSsid === "function" ? sanitizeSsid(bleDevice.name) : String(bleDevice.name).trim();
+            if (n) return n;
+          }
+          if (typeof getSavedDeviceName === "function") {
+            return getSavedDeviceName() || "";
+          }
+        } catch (e) {}
+        return "";
+      }
+
+      async function postCustomerApi(path, bodyObj) {
+        let timer = null;
+        try {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          if (ctrl) timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 3500);
+          const res = await fetch(CUSTOMER_API_BASE + path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bodyObj),
+            cache: "no-store",
+            signal: ctrl ? ctrl.signal : undefined,
+          });
+          if (!res.ok) return null;
+          return await res.json();
+        } catch (e) {
+          return null;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      async function syncCustomerRegToServer(force = false) {
+        if (custSyncInFlight) return;
+        const reg = getSavedCustomerReg();
+        if (!reg) return;
+        const activeDev = getActiveGeneratorName();
+        if (!activeDev) return; // 미연결 시 빈 행 전송 방지 → 발전기 연결 시 자동 등록
+        if (!force && reg.synced && reg.deviceName === activeDev) return;
+        custSyncInFlight = true;
+        try {
+          const res = await postCustomerApi("/api/customer/register", {
+            phone: reg.phone,
+            brand: reg.brand,
+            device_name: activeDev,
+            app_ver: typeof APP_VERSION !== "undefined" ? APP_VERSION : "v4",
+            fw_ver: typeof curEspFwVersion !== "undefined" ? (curEspFwVersion || "") : "",
+          });
+          if (res && res.ok && res.event !== "deferred_no_device") {
+            reg.synced = true;
+            reg.deviceName = activeDev;
+            try { localStorage.setItem(STORAGE_KEY_CUST_REG, JSON.stringify(reg)); } catch (e) {}
+            markDeviceKnownRegistered(activeDev, true);
+            syncUnregBannerUI();
+          }
+        } finally {
+          custSyncInFlight = false;
+        }
+      }
+
+      async function maybeSendCustomerTelemetry() {
+        if (!isConnected || sysLocked || custTeleInFlight) return;
+        const devName = getActiveGeneratorName();
+        if (!devName) return;
+        const now = Date.now();
+        if (now - lastTeleAttemptMs < 15000) return;
+        const todayKst = new Date(now + 9 * 3600000).toISOString().slice(0, 10);
+        const displayVolt = curAcVolt > 0 ? curAcVolt * 2.0 : 0;
+        // ★ 가동 60초 이상 & AC 100V 이상 & 20Hz 이상일 때만 운전 진단 수치(AC 440V·Hz·충전V) 캡처!
+        const isRunningStable = (curEspRunSec >= 60) && (displayVolt >= 100.0) && (curAcFreq >= 20.0);
+        const stateTag = isRunningStable ? "run" : "idle";
+        const checkinKey = todayKst + "|" + devName + "|" + stateTag;
+        const lastKey = localStorage.getItem(STORAGE_KEY_LAST_CHECKIN_KEY) || "";
+        const regLocal = getSavedCustomerReg();
+        const needRegCheck = !regLocal && !isDeviceKnownRegistered(devName) && regStatusCheckedDev !== devName;
+        const firstTodayForDev = !lastKey.startsWith(todayKst + "|" + devName + "|");
+        const upgradedToStableRun = isRunningStable && !lastKey.endsWith("|run");
+        if (!firstTodayForDev && !upgradedToStableRun && !needRegCheck) return;
+        lastTeleAttemptMs = now;
+        custTeleInFlight = true;
+        try {
+          const reg = getSavedCustomerReg();
+          const oilKm = Math.floor(Math.max(0.0, (curOilRunSec * 100.0) / 3600.0));
+          const capL = Math.max(100.0, savedTankCapLiters || 200);
+          const usedL = Math.max(0.0, (curFuelRunSec * (savedFuelRateLph || 3.0)) / 3600.0);
+          const fuelL = Number(Math.max(0.0, capL - usedL).toFixed(2));
+          const body = {
+            device_name: devName,
+            phone: reg ? reg.phone : "",
+            brand: reg ? reg.brand : "",
+            is_running_stable: isRunningStable,
+            crank_v: curCrankMinVolt > 0 ? Number(curCrankMinVolt.toFixed(1)) : 0,
+            dc_v: Number((curDcBatt || 0).toFixed(1)),
+            oil_km: oilKm,
+            fuel_l: fuelL,
+            app_ver: typeof APP_VERSION !== "undefined" ? APP_VERSION : "v4",
+            fw_ver: typeof curEspFwVersion !== "undefined" ? (curEspFwVersion || "") : "",
+          };
+          if (isRunningStable) {
+            body.run_ac_v = Number(displayVolt.toFixed(1));
+            body.run_ac_hz = Number((curAcFreq || 0).toFixed(1));
+            body.run_dc_v = Number((curDcBatt || 0).toFixed(1));
+            body.run_charging = !!curEspCharging;
+          }
+          const res = await postCustomerApi("/api/customer/telemetry", body);
+          if (res && res.ok) {
+            regStatusCheckedDev = devName;
+            applyServerRegState(devName, res);
+            if (!res.force_unreg && reg && (!reg.synced || reg.deviceName !== devName)) {
+              reg.synced = true;
+              reg.deviceName = devName;
+              try { localStorage.setItem(STORAGE_KEY_CUST_REG, JSON.stringify(reg)); } catch (e) {}
+            }
+            try { localStorage.setItem(STORAGE_KEY_LAST_CHECKIN_KEY, checkinKey); } catch (e) {}
+          }
+        } finally {
+          custTeleInFlight = false;
+        }
+      }
+
+      function getSavedCustomerReg() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_CUST_REG);
+          if (!raw) return null;
+          const obj = JSON.parse(raw);
+          if (obj && obj.phone && obj.brand) return obj;
+        } catch (e) {}
+        return null;
+      }
+
+      window.isCustomerRegisteredAny = function () {
+        const reg = getSavedCustomerReg();
+        if (reg) return true;
+        const devName = getActiveGeneratorName();
+        return !!(devName && isDeviceKnownRegistered(devName));
+      };
+
+      function syncUnregBannerUI() {
+        const banner = document.getElementById("unregBanner");
+        const isReg = window.isCustomerRegisteredAny();
+        if (banner) banner.classList.toggle("is-hidden", isReg);
+        if (typeof window.enforceUiModeByReg === "function") {
+          window.enforceUiModeByReg();
+        }
+      }
+
+      function formatKrPhone(val) {
+        const d = String(val || "").replace(/[^0-9]/g, "").slice(0, 11);
+        if (d.length <= 3) return d;
+        if (d.length <= 7) return d.slice(0, 3) + "-" + d.slice(3);
+        if (d.length === 10 && !d.startsWith("02")) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+        return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+      }
+
+      function onCustRegPhoneInput(el) {
+        if (!el) return;
+        el.value = formatKrPhone(el.value);
+        syncCustRegSubmitState();
+      }
+
+      function selectCustBrand(brand) {
+        custSelectedBrand = brand;
+        document.querySelectorAll("#custBrandGrid .cust-brand-btn").forEach((btn) => {
+          btn.classList.toggle("is-selected", btn.getAttribute("data-brand") === brand);
+        });
+        const wrap = document.getElementById("custCustomWrap");
+        if (wrap) {
+          wrap.classList.toggle("show", brand === "직접입력");
+          if (brand === "직접입력") {
+            const ci = document.getElementById("custRegCustomBrand");
+            if (ci) setTimeout(() => ci.focus(), 50);
+          }
+        }
+        syncCustRegSubmitState();
+      }
+
+      function validateRealKrMobile(digits) {
+        const d = String(digits || "").replace(/[^0-9]/g, "");
+        if (!/^01[016789]\d{7,8}$/.test(d)) return { ok: false, reason: "010으로 시작하는 본인 휴대폰 번호를 입력해 주세요." };
+        if (d.startsWith("010") && d.length !== 11) return { ok: false, reason: "010 번호는 11자리로 입력해 주세요." };
+        const tail = d.slice(3);
+        const mid = tail.slice(0, tail.length - 4);
+        const badTails = ["12345678", "87654321", "11112222", "12341234", "00001111", "11110000", "22223333", "01234567"];
+        if (/^(\d)\1+$/.test(tail) || /^0+$/.test(mid) || badTails.includes(tail)) {
+          return { ok: false, reason: "실제 사용 중인 본인 휴대폰 번호를 입력해 주세요." };
+        }
+        return { ok: true, reason: "" };
+      }
+
+      function syncCustRegSubmitState() {
+        const btn = document.getElementById("btnCustRegSubmit");
+        if (!btn) return;
+        const phoneDigits = String((document.getElementById("custRegPhone") || {}).value || "").replace(/[^0-9]/g, "");
+        const errEl = document.getElementById("custPhoneErr");
+        const v = validateRealKrMobile(phoneDigits);
+        if (errEl) {
+          const showErr = phoneDigits.length >= 10 && !v.ok;
+          errEl.style.display = showErr ? "block" : "none";
+          errEl.textContent = showErr ? v.reason : "";
+        }
+        const agree = !!((document.getElementById("custRegAgree") || {}).checked);
+        const customVal = String((document.getElementById("custRegCustomBrand") || {}).value || "").trim();
+        const brandOk = custSelectedBrand === "직접입력" ? customVal.length >= 1 : custSelectedBrand.length >= 1;
+        btn.disabled = !(v.ok && brandOk && agree);
+      }
+
+      function openCustomerRegModal() {
+        if (sysLocked) return;
+        const phoneEl = document.getElementById("custRegPhone");
+        const customEl = document.getElementById("custRegCustomBrand");
+        const agreeEl = document.getElementById("custRegAgree");
+        const saved = getSavedCustomerReg();
+        if (phoneEl) phoneEl.value = saved ? saved.phone : "";
+        if (customEl) customEl.value = "";
+        if (agreeEl) agreeEl.checked = !!saved;
+        custSelectedBrand = "";
+        document.querySelectorAll("#custBrandGrid .cust-brand-btn").forEach((b) => b.classList.remove("is-selected"));
+        const wrap = document.getElementById("custCustomWrap");
+        if (wrap) wrap.classList.remove("show");
+        if (saved && saved.brand) {
+          if (["써머킹", "캐리어", "기타"].includes(saved.brand)) {
+            selectCustBrand(saved.brand);
+          } else {
+            selectCustBrand("직접입력");
+            if (customEl) customEl.value = saved.brand;
+          }
+        }
+        syncCustRegSubmitState();
+        document.getElementById("customerRegModal").classList.add("show");
+      }
+
+      function closeCustomerRegModal() {
+        const m = document.getElementById("customerRegModal");
+        if (m) m.classList.remove("show");
+      }
+
+      function submitCustomerReg() {
+        const phoneRaw = String((document.getElementById("custRegPhone") || {}).value || "").trim();
+        const phoneDigits = phoneRaw.replace(/[^0-9]/g, "");
+        const agree = !!((document.getElementById("custRegAgree") || {}).checked);
+        const customVal = String((document.getElementById("custRegCustomBrand") || {}).value || "").trim();
+        const finalBrand = custSelectedBrand === "직접입력" ? customVal : custSelectedBrand;
+        if (!validateRealKrMobile(phoneDigits).ok || !finalBrand || !agree) return;
+        const payload = {
+          phone: formatKrPhone(phoneDigits),
+          brand: finalBrand,
+          deviceName: getActiveGeneratorName(),
+          registeredAt: new Date().toISOString(),
+          synced: false,
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY_CUST_REG, JSON.stringify(payload));
+        } catch (e) {}
+        closeCustomerRegModal();
+        syncUnregBannerUI();
+        syncCustomerRegToServer(true);
+        if (typeof showToast === "function") {
+          showToast("정품 등록(1년 무상 A/S)이 완료되었습니다.");
+        }
+      }
+
+      syncUnregBannerUI();
+      setTimeout(() => { syncCustomerRegToServer(false); checkDeviceRegStatusOnce(); }, 1200);
+      window.addEventListener("online", () => { syncCustomerRegToServer(false); checkDeviceRegStatusOnce(); });
 
       // ★ 블루투스 미연결 시: 설정 창 내부 슬라이더 및 [확인] 버튼 비활성화, [다른 발전기 선택] 및 [취소]만 활성화!
       // ★ 블루투스 연결 시: 모두 활성화!
@@ -7958,6 +8531,7 @@
         }
         clearSavedDeviceInfo();
         resetAppSettingsToDefault();
+        syncUnregBannerUI();
         updateTopBarUI();
         setTimeout(finishAppClose, 150);
       }
@@ -8736,7 +9310,16 @@
         var UI_MODE_KEY = "app_ui_mode";
         var draftMode = "basic";
 
+        function isRegOk() {
+          try {
+            return typeof window.isCustomerRegisteredAny === "function" ? !!window.isCustomerRegisteredAny() : false;
+          } catch (e) {
+            return false;
+          }
+        }
+
         function getSavedUiMode() {
+          if (!isRegOk()) return "basic";
           try {
             return localStorage.getItem(UI_MODE_KEY) === "pro" ? "pro" : "basic";
           } catch (e) {
@@ -8745,26 +9328,69 @@
         }
 
         function applyUiMode(mode) {
-          var isBasic = (mode !== "pro");
+          var isBasic = (!isRegOk() || mode !== "pro");
           document.body.classList.toggle("mode-basic", isBasic);
           var el = document.getElementById("setUiModeVal");
           if (el) el.innerText = isBasic ? "기본모드" : "고급모드";
         }
 
         function syncDraftButtons() {
+          var regOk = isRegOk();
+          if (!regOk && draftMode === "pro") draftMode = "basic";
           var bBasic = document.getElementById("optUiModeBasic");
           var bPro = document.getElementById("optUiModePro");
           var cBasic = document.getElementById("optUiModeBasicChk");
           var cPro = document.getElementById("optUiModeProChk");
           var warn = document.getElementById("uiModeWarnBox");
           if (bBasic) bBasic.classList.toggle("selected", draftMode === "basic");
-          if (bPro) bPro.classList.toggle("selected", draftMode === "pro");
+          if (bPro) {
+            bPro.classList.toggle("selected", regOk && draftMode === "pro");
+            bPro.style.opacity = regOk ? "" : "0.82";
+          }
           if (cBasic) cBasic.innerText = draftMode === "basic" ? "✓ 선택됨" : "";
-          if (cPro) cPro.innerText = draftMode === "pro" ? "✓ 선택됨" : "";
-          if (warn) warn.style.display = (draftMode === "basic") ? "block" : "none";
+          if (cPro) {
+            if (!regOk) {
+              cPro.innerText = "🔒 정품등록 필요";
+              cPro.style.color = "#fbbf24";
+            } else {
+              cPro.innerText = draftMode === "pro" ? "✓ 선택됨" : "";
+              cPro.style.color = "";
+            }
+          }
+          if (warn) warn.style.display = (regOk && draftMode === "basic") ? "block" : "none";
         }
 
+        window.openProGateModal = function () {
+          var m = document.getElementById("proGateModal");
+          if (m) m.classList.add("show");
+        };
+
+        window.closeProGateModal = function () {
+          var m = document.getElementById("proGateModal");
+          if (m) m.classList.remove("show");
+        };
+
+        window.goCustRegFromProGate = function () {
+          window.closeProGateModal();
+          window.closeUiModeModal();
+          if (typeof closeSettingsModal === "function") closeSettingsModal();
+          if (typeof openCustomerRegModal === "function") openCustomerRegModal();
+        };
+
+        window.enforceUiModeByReg = function () {
+          if (!isRegOk()) {
+            try { localStorage.setItem(UI_MODE_KEY, "basic"); } catch (e) {}
+            applyUiMode("basic");
+          }
+          var m = document.getElementById("uiModeModal");
+          if (m && m.classList.contains("show")) syncDraftButtons();
+        };
+
         window.selectUiModeDraft = function (mode) {
+          if (mode === "pro" && !isRegOk()) {
+            window.openProGateModal();
+            return;
+          }
           draftMode = (mode === "pro") ? "pro" : "basic";
           syncDraftButtons();
         };
@@ -8783,6 +9409,10 @@
 
         window.confirmUiModeModal = async function () {
           var target = draftMode;
+          if (target === "pro" && !isRegOk()) {
+            window.openProGateModal();
+            return;
+          }
           closeUiModeModal();
           var cancelledAny = false;
 
