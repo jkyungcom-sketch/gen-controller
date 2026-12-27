@@ -2964,7 +2964,7 @@
   </head>
   <body>
     <!-- 최상단 미등록 안내 배너 (정품 등록 완료 시 자동 숨김) -->
-    <div id="unregBanner" class="unreg-banner">
+    <div id="unregBanner" class="unreg-banner is-hidden">
       <span class="unreg-msg">⚠️ 미등록 제품입니다</span>
       <button type="button" id="btnOpenCustReg" class="unreg-btn" onclick="openCustomerRegModal()">
         정품 등록
@@ -4129,15 +4129,15 @@
     <div id="proGateModal" class="pin-backdrop" style="z-index: 10010;">
       <div class="pin-box" style="max-width: 340px;">
         <div class="modal-title" style="font-size: 1.12rem; padding-bottom: 8px;">🔒 정품 등록 안내</div>
-        <div style="font-size: 0.9rem; line-height: 1.55; color: #e2e8f0; text-align: center; padding: 6px 2px 4px; word-break: keep-all;">
+        <div id="proGateMsg" style="font-size: 0.9rem; line-height: 1.55; color: #e2e8f0; text-align: center; padding: 6px 2px 4px; word-break: keep-all;">
           <strong style="color: #fde047;">고급모드</strong>는 정품 등록 후<br />사용하실 수 있습니다.<br />
           <span style="font-size: 0.82rem; color: #94a3b8; display: block; margin-top: 6px;">
             시동 예약 · 자동 꺼짐 · 오일/연료 관리 기능은<br />무료 정품 등록(1년 무상 A/S) 후 바로 열립니다.
           </span>
         </div>
         <div class="pin-btn-row" style="margin-top: 16px;">
-          <button type="button" class="btn-modal-cancel" onclick="closeProGateModal()">닫기</button>
-          <button type="button" class="btn-modal-confirm" onclick="goCustRegFromProGate()">🛡️ 정품 등록</button>
+          <button type="button" id="btnProGateClose" class="btn-modal-cancel" onclick="closeProGateModal()">닫기</button>
+          <button type="button" id="btnProGateReg" class="btn-modal-confirm" onclick="goCustRegFromProGate()">🛡️ 정품 등록</button>
         </div>
       </div>
     </div>
@@ -6214,6 +6214,9 @@
           updateTopBarUI();
           setControlsEnabled(true);
           updateConditionUI();
+          if (typeof onBleConnectedForCustomerReg === "function") {
+            onBleConnectedForCustomerReg(targetName);
+          }
 
           // 연결 직후 날짜 스탬프 및 상태 동기화 요청 (시동 예약은 보드 sch_ / st_[16..17] 응답으로만 동기화)
           await sendBleCmd("DATE_" + getStampStr());
@@ -6284,6 +6287,9 @@
         updateTopBarUI();
         updateConditionUI();
         syncHomeSlidersAndButtons();
+        if (typeof syncUnregBannerUI === "function") {
+          syncUnregBannerUI();
+        }
 
         if (!sysLocked && getSavedDeviceName()) {
           scheduleAutoReconnect();
@@ -7148,6 +7154,7 @@
       let custSyncInFlight = false;
       let custTeleInFlight = false;
       let regStatusCheckedDev = "";
+      let regStatusCheckingOnConnect = false;
 
       function getKnownRegisteredDevs() {
         try {
@@ -7176,6 +7183,11 @@
       function applyServerRegState(devName, res) {
         if (!devName || !res || !res.ok) return;
         if (res.force_unreg) {
+          // 오프라인 등록 직후 아직 서버에 전송 전인 신규 등록본은 지우지 않고 서버로 먼저 전송
+          const localReg = getSavedCustomerReg();
+          if (localReg && localReg.synced === false && localReg.deviceName === devName) {
+            return;
+          }
           markDeviceKnownRegistered(devName, false);
           try { localStorage.removeItem(STORAGE_KEY_CUST_REG); } catch (e) {}
           syncUnregBannerUI();
@@ -7184,6 +7196,33 @@
         if (typeof res.registered === "boolean") {
           markDeviceKnownRegistered(devName, res.registered);
           syncUnregBannerUI();
+        }
+      }
+
+      async function onBleConnectedForCustomerReg(devName) {
+        const dName = devName || getActiveGeneratorName();
+        if (!dName) {
+          syncUnregBannerUI();
+          return;
+        }
+        const localReg = getSavedCustomerReg();
+        if (localReg && (!localReg.synced || localReg.deviceName !== dName)) {
+          await syncCustomerRegToServer(true);
+        }
+        const alreadyKnown = window.isCustomerRegisteredAny();
+        if (!alreadyKnown) {
+          // 교대 기사(이미 서버 등록된 발전기)에게 배너가 깜빡이지 않도록 0.2~3초 서버 확인 후 표시
+          regStatusCheckingOnConnect = true;
+          syncUnregBannerUI();
+          try {
+            await checkDeviceRegStatusOnce();
+          } finally {
+            regStatusCheckingOnConnect = false;
+            syncUnregBannerUI();
+          }
+        } else {
+          syncUnregBannerUI();
+          checkDeviceRegStatusOnce();
         }
       }
 
@@ -7339,6 +7378,14 @@
         return null;
       }
 
+      window.isBleReadyForCustomerReg = function () {
+        try {
+          return !!(typeof isConnected !== "undefined" && isConnected && getActiveGeneratorName());
+        } catch (e) {
+          return false;
+        }
+      };
+
       window.isCustomerRegisteredAny = function () {
         const reg = getSavedCustomerReg();
         if (reg) return true;
@@ -7349,7 +7396,9 @@
       function syncUnregBannerUI() {
         const banner = document.getElementById("unregBanner");
         const isReg = window.isCustomerRegisteredAny();
-        if (banner) banner.classList.toggle("is-hidden", isReg);
+        const bleReady = window.isBleReadyForCustomerReg();
+        const showBanner = bleReady && !isReg && !regStatusCheckingOnConnect;
+        if (banner) banner.classList.toggle("is-hidden", !showBanner);
         if (typeof window.enforceUiModeByReg === "function") {
           window.enforceUiModeByReg();
         }
@@ -7463,6 +7512,12 @@
 
       function openCustomerRegModal() {
         if (sysLocked) return;
+        if (!window.isBleReadyForCustomerReg()) {
+          if (typeof showToast === "function") {
+            showToast("먼저 발전기와 블루투스를 연결한 뒤 정품 등록을 진행해 주세요.");
+          }
+          return;
+        }
         const phoneEl = document.getElementById("custRegPhone");
         const instEl = document.getElementById("custInstallerPhone");
         const customEl = document.getElementById("custRegCustomBrand");
@@ -7494,6 +7549,12 @@
       }
 
       function submitCustomerReg() {
+        if (!window.isBleReadyForCustomerReg()) {
+          if (typeof showToast === "function") {
+            showToast("발전기와 블루투스가 연결된 상태에서 정품 등록을 진행해 주세요.");
+          }
+          return;
+        }
         const phoneRaw = String((document.getElementById("custRegPhone") || {}).value || "").trim();
         const phoneDigits = phoneRaw.replace(/[^0-9]/g, "");
         const instRaw = String((document.getElementById("custInstallerPhone") || {}).value || "").trim();
@@ -9429,6 +9490,25 @@
         }
 
         window.openProGateModal = function () {
+          var bleReady = (typeof window.isBleReadyForCustomerReg === "function") && window.isBleReadyForCustomerReg();
+          var msg = document.getElementById("proGateMsg");
+          var btnReg = document.getElementById("btnProGateReg");
+          var btnClose = document.getElementById("btnProGateClose");
+          if (msg) {
+            if (bleReady) {
+              msg.innerHTML =
+                '<strong style="color: #fde047;">고급모드</strong>는 정품 등록 후<br />사용하실 수 있습니다.<br />' +
+                '<span style="font-size: 0.82rem; color: #94a3b8; display: block; margin-top: 6px;">' +
+                '시동 예약 · 자동 꺼짐 · 오일/연료 관리 기능은<br />무료 정품 등록(1년 무상 A/S) 후 바로 열립니다.</span>';
+            } else {
+              msg.innerHTML =
+                '<strong style="color: #fde047;">고급모드</strong>는 발전기와<br />블루투스 연결 후 정품 등록을 완료하면<br />사용하실 수 있습니다.<br />' +
+                '<span style="font-size: 0.82rem; color: #94a3b8; display: block; margin-top: 6px;">' +
+                '먼저 발전기와 블루투스를 연결해 주세요.</span>';
+            }
+          }
+          if (btnReg) btnReg.style.display = bleReady ? "" : "none";
+          if (btnClose) btnClose.innerText = bleReady ? "닫기" : "확인";
           var m = document.getElementById("proGateModal");
           if (m) m.classList.add("show");
         };
