@@ -501,10 +501,225 @@
       .tip { font-size: 1rem; }
       .phone { width: 250px; }
     }
+
+    /* [12/27] 최상단 최신 앱 업그레이드 안내 버튼 & 팝업 */
+    .upg-top-bar {
+      margin: 12px 0 0;
+    }
+    .upg-top-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 15px;
+      border: 1.5px solid rgba(16, 224, 160, 0.65);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(37, 99, 235, 0.28));
+      color: #ffffff;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.22);
+      transition: transform 0.1s ease, filter 0.15s ease;
+      text-align: left;
+    }
+    .upg-top-btn:active { transform: scale(0.98); }
+    .upg-top-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .upg-top-ico {
+      font-size: 1.12rem;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+    .upg-top-txt {
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #ecfdf5;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+    .upg-top-badge {
+      flex: 0 0 auto;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #10e0a0, #22d3ee);
+      color: #04131c;
+      font-size: 0.76rem;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(16, 224, 160, 0.35);
+    }
+
+    body.upg-modal-open { overflow: hidden; }
+    .upg-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(2, 6, 18, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .upg-backdrop.show { display: flex; }
+    .upg-dialog {
+      width: 100%;
+      max-width: 410px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #121e34, #0b1222);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+    .upg-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #0f766e, #1d4ed8);
+      color: #fff;
+    }
+    .upg-hdr-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+    }
+    .upg-xbtn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .upg-body {
+      padding: 14px 15px 10px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .upg-lead {
+      background: rgba(255, 176, 32, 0.12);
+      border: 1px solid rgba(255, 176, 32, 0.4);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fef3c7;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+    .upg-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .upg-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid #223252;
+      border-radius: 13px;
+      padding: 10px 12px;
+    }
+    .upg-num {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22d3ee, #3b82f6);
+      color: #04131c;
+      font-size: 0.82rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .upg-st-txt {
+      font-size: 0.87rem;
+      line-height: 1.52;
+      color: #e2e8f0;
+      word-break: keep-all;
+    }
+    .upg-st-txt b { color: #ffffff; font-weight: 900; }
+    .upg-st-txt .hl-em { color: #34d399; font-weight: 900; }
+    .upg-st-txt .hl-warn { color: #fde047; font-weight: 900; }
+    .upg-st-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+    .upg-foot {
+      padding: 12px 15px 15px;
+      border-top: 1px solid #1e2d48;
+      background: rgba(7, 11, 20, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .upg-dl-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #03151a;
+      font-size: 1rem;
+      font-weight: 900;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+      letter-spacing: -0.2px;
+    }
+    .upg-dl-btn:active { transform: scale(0.98); }
+    .upg-close-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid #2b3d61;
+      background: #152138;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body id="top">
   <div class="wrap">
+    <!-- 최상단 최신 앱 업그레이드 안내 버튼 -->
+    <div class="upg-top-bar">
+      <button type="button" id="btnOpenUpgrade" class="upg-top-btn" onclick="openUpgradeModal()">
+        <span class="upg-top-left">
+          <span class="upg-top-ico">🔄</span>
+          <span class="upg-top-txt">최신 앱 업그레이드</span>
+        </span>
+        <span class="upg-top-badge">방법 · 다운로드 ▸</span>
+      </button>
+    </div>
+
     <!-- 표지 -->
     <header class="cover">
       <div class="cover-glow" aria-hidden="true"></div>
@@ -792,7 +1007,68 @@
     </div>
     <div id="readBar" aria-hidden="true"></div>
 
+    <!-- 최신 앱 업그레이드 안내 팝업 (긴 주소 미노출 · 다운로드 버튼 직결) -->
+    <div id="upgradeModal" class="upg-backdrop" role="dialog" aria-modal="true" aria-labelledby="upgTitle" onclick="if(event.target===this)closeUpgradeModal()">
+      <div class="upg-dialog">
+        <div class="upg-hdr">
+          <div id="upgTitle" class="upg-hdr-title">🔄 최신 앱 업그레이드 방법</div>
+          <button type="button" class="upg-xbtn" onclick="closeUpgradeModal()" aria-label="닫기">✕</button>
+        </div>
+        <div class="upg-body">
+          <div class="upg-lead">
+            ✨ <b>정품 등록(1년 무상 A/S)</b>과 최신 기능을 사용하시려면 아래 순서대로 업그레이드해 주세요.
+          </div>
+          <div class="upg-steps">
+            <div class="upg-step">
+              <span class="upg-num">1</span>
+              <div class="upg-st-txt">
+                먼저 맨 아래 <span class="hl-em">[⬇️ 최신 앱 다운로드]</span> 버튼을 눌러 설치 파일을 받으세요.
+                <span class="upg-st-sub">※ 먼저 받아두면 기존 앱을 지워도 설치 파일이 폰에 안전하게 남습니다.</span>
+              </div>
+            </div>
+            <div class="upg-step">
+              <span class="upg-num">2</span>
+              <div class="upg-st-txt">
+                휴대폰 홈 화면에서 기존 <b>스마트 발전기</b> 아이콘을 <span class="hl-warn">길게 꾹 누르기 → [설치 삭제]</span>(또는 [삭제])를 눌러 지워주세요.
+              </div>
+            </div>
+            <div class="upg-step">
+              <span class="upg-num">3</span>
+              <div class="upg-st-txt">
+                화면 맨 위 알림창(또는 <b>내 파일 → 다운로드</b>)에서 방금 받은 설치 파일을 눌러 <b>[설치]</b>하세요.
+                <span class="upg-st-sub">※ 보안 안내가 뜨면 <b>[설정] → 이 출처 허용</b>을 켠 뒤 설치해 주세요.</span>
+              </div>
+            </div>
+            <div class="upg-step">
+              <span class="upg-num">4</span>
+              <div class="upg-st-txt">
+                새 앱을 열고 <b>[연결하기]</b>로 발전기를 연결한 뒤, 맨 위 <span class="hl-warn">[정품 등록]</span>을 완료하면 끝!
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="upg-foot">
+          <a id="btnUpgradeDownload" class="upg-dl-btn" href="https://github.com/jkyungcom-sketch/gen-controller/releases/latest/download/generator-remote.apk" target="_blank" rel="noopener noreferrer">⬇️ 최신 앱 다운로드</a>
+          <button type="button" class="upg-close-btn" onclick="closeUpgradeModal()">닫기</button>
+        </div>
+      </div>
+    </div>
+
     <script>
+      function openUpgradeModal() {
+        var m = document.getElementById("upgradeModal");
+        if (m) m.classList.add("show");
+        document.body.classList.add("upg-modal-open");
+      }
+      function closeUpgradeModal() {
+        var m = document.getElementById("upgradeModal");
+        if (m) m.classList.remove("show");
+        document.body.classList.remove("upg-modal-open");
+      }
+      window.addEventListener("keydown", function (e) {
+        if (e && e.key === "Escape") closeUpgradeModal();
+      });
+
       function closeManualToApp() {
         try {
           if (window.parent && window.parent !== window) {
