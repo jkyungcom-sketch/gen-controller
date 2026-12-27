@@ -3495,7 +3495,7 @@
         </div>
 
         <div class="cust-reg-field">
-          <label class="cust-reg-label" for="custRegPhone">전화번호</label>
+          <label class="cust-reg-label" for="custRegPhone">고객 전화번호</label>
           <input
             id="custRegPhone"
             class="cust-reg-input"
@@ -3505,11 +3505,26 @@
             placeholder="010-0000-0000"
             oninput="onCustRegPhoneInput(this)"
           />
-          <div id="custPhoneErr" style="display:none;color:#f87171;font-size:0.77rem;font-weight:700;margin-top:5px;"></div>
-          <div style="margin-top:7px;padding:7px 9px;border-radius:8px;background:rgba(245,158,11,0.11);border:1px solid rgba(245,158,11,0.36);color:#fde68a;font-size:0.73rem;line-height:1.45;word-break:keep-all;">
+          <div id="custPhoneErr" style="display:none;color:#f87171;font-size:0.76rem;font-weight:700;margin-top:4px;"></div>
+          <div style="margin-top:6px;padding:6px 9px;border-radius:8px;background:rgba(245,158,11,0.11);border:1px solid rgba(245,158,11,0.36);color:#fde68a;font-size:0.72rem;line-height:1.42;word-break:keep-all;">
             ⚠️ <strong>허위·타인 번호</strong> 입력 시 정품 등록이 해제되며, <strong>1년 무상 A/S 혜택에서 제외</strong>될 수 있습니다.<br />
             <span style="color:#cbd5e1;">(A/S 접수 시 등록된 번호로 본인 확인이 진행됩니다.)</span>
           </div>
+        </div>
+
+        <div class="cust-reg-field">
+          <label class="cust-reg-label" for="custInstallerPhone">설치자 (카센터 · 기사) 전화번호</label>
+          <input
+            id="custInstallerPhone"
+            class="cust-reg-input"
+            type="tel"
+            inputmode="numeric"
+            maxlength="14"
+            placeholder="010-0000-0000 또는 지역번호"
+            oninput="onCustInstallerPhoneInput(this)"
+          />
+          <div id="custInstallerErr" style="display:none;color:#f87171;font-size:0.76rem;font-weight:700;margin-top:4px;"></div>
+          <div style="margin-top:4px;font-size:0.72rem;color:#94a3b8;word-break:keep-all;">※ A/S 담당 확인용 · 자가설치 시 본인 번호 입력 가능합니다.</div>
         </div>
 
         <div class="cust-reg-field">
@@ -7235,6 +7250,7 @@
         try {
           const res = await postCustomerApi("/api/customer/register", {
             phone: reg.phone,
+            installer_phone: reg.installerPhone || "",
             brand: reg.brand,
             device_name: activeDev,
             app_ver: typeof APP_VERSION !== "undefined" ? APP_VERSION : "v4",
@@ -7281,6 +7297,7 @@
           const body = {
             device_name: devName,
             phone: reg ? reg.phone : "",
+            installer_phone: reg ? (reg.installerPhone || "") : "",
             brand: reg ? reg.brand : "",
             is_running_stable: isRunningStable,
             crank_v: curCrankMinVolt > 0 ? Number(curCrankMinVolt.toFixed(1)) : 0,
@@ -7346,9 +7363,26 @@
         return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
       }
 
+      function formatKrAnyPhone(val) {
+        const d = String(val || "").replace(/[^0-9]/g, "").slice(0, 11);
+        if (d.startsWith("02")) {
+          if (d.length <= 2) return d;
+          if (d.length <= 5) return d.slice(0, 2) + "-" + d.slice(2);
+          if (d.length <= 9) return d.slice(0, 2) + "-" + d.slice(2, d.length - 4) + "-" + d.slice(d.length - 4);
+          return d.slice(0, 2) + "-" + d.slice(2, 6) + "-" + d.slice(6, 10);
+        }
+        return formatKrPhone(d);
+      }
+
       function onCustRegPhoneInput(el) {
         if (!el) return;
         el.value = formatKrPhone(el.value);
+        syncCustRegSubmitState();
+      }
+
+      function onCustInstallerPhoneInput(el) {
+        if (!el) return;
+        el.value = formatKrAnyPhone(el.value);
         syncCustRegSubmitState();
       }
 
@@ -7381,6 +7415,27 @@
         return { ok: true, reason: "" };
       }
 
+      function validateInstallerPhone(digits) {
+        const d = String(digits || "").replace(/[^0-9]/g, "");
+        if (!/^0(1[016789]|2|[3-6][1-5]|70)\d{7,8}$/.test(d)) {
+          return { ok: false, reason: "설치자 휴대폰(010) 또는 카센터 지역번호를 입력해 주세요." };
+        }
+        if (d.startsWith("010") && d.length !== 11) {
+          return { ok: false, reason: "010 번호는 11자리로 입력해 주세요." };
+        }
+        if (d.startsWith("02") && (d.length < 9 || d.length > 10)) {
+          return { ok: false, reason: "02 번호는 9~10자리로 입력해 주세요." };
+        }
+        const prefLen = d.startsWith("02") ? 2 : 3;
+        const tail = d.slice(prefLen);
+        const mid = tail.slice(0, tail.length - 4);
+        const badTails = ["12345678", "87654321", "11112222", "12341234", "00001111", "11110000", "22223333", "01234567", "1234567"];
+        if (/^(\d)\1+$/.test(tail) || /^0+$/.test(mid) || badTails.includes(tail)) {
+          return { ok: false, reason: "실제 사용 중인 설치자(카센터/기사) 전화번호를 입력해 주세요." };
+        }
+        return { ok: true, reason: "" };
+      }
+
       function syncCustRegSubmitState() {
         const btn = document.getElementById("btnCustRegSubmit");
         if (!btn) return;
@@ -7392,19 +7447,29 @@
           errEl.style.display = showErr ? "block" : "none";
           errEl.textContent = showErr ? v.reason : "";
         }
+        const instDigits = String((document.getElementById("custInstallerPhone") || {}).value || "").replace(/[^0-9]/g, "");
+        const instErrEl = document.getElementById("custInstallerErr");
+        const vi = validateInstallerPhone(instDigits);
+        if (instErrEl) {
+          const showInstErr = instDigits.length >= 9 && !vi.ok;
+          instErrEl.style.display = showInstErr ? "block" : "none";
+          instErrEl.textContent = showInstErr ? vi.reason : "";
+        }
         const agree = !!((document.getElementById("custRegAgree") || {}).checked);
         const customVal = String((document.getElementById("custRegCustomBrand") || {}).value || "").trim();
         const brandOk = custSelectedBrand === "직접입력" ? customVal.length >= 1 : custSelectedBrand.length >= 1;
-        btn.disabled = !(v.ok && brandOk && agree);
+        btn.disabled = !(v.ok && vi.ok && brandOk && agree);
       }
 
       function openCustomerRegModal() {
         if (sysLocked) return;
         const phoneEl = document.getElementById("custRegPhone");
+        const instEl = document.getElementById("custInstallerPhone");
         const customEl = document.getElementById("custRegCustomBrand");
         const agreeEl = document.getElementById("custRegAgree");
         const saved = getSavedCustomerReg();
         if (phoneEl) phoneEl.value = saved ? saved.phone : "";
+        if (instEl) instEl.value = (saved && saved.installerPhone) ? saved.installerPhone : "";
         if (customEl) customEl.value = "";
         if (agreeEl) agreeEl.checked = !!saved;
         custSelectedBrand = "";
@@ -7431,12 +7496,15 @@
       function submitCustomerReg() {
         const phoneRaw = String((document.getElementById("custRegPhone") || {}).value || "").trim();
         const phoneDigits = phoneRaw.replace(/[^0-9]/g, "");
+        const instRaw = String((document.getElementById("custInstallerPhone") || {}).value || "").trim();
+        const instDigits = instRaw.replace(/[^0-9]/g, "");
         const agree = !!((document.getElementById("custRegAgree") || {}).checked);
         const customVal = String((document.getElementById("custRegCustomBrand") || {}).value || "").trim();
         const finalBrand = custSelectedBrand === "직접입력" ? customVal : custSelectedBrand;
-        if (!validateRealKrMobile(phoneDigits).ok || !finalBrand || !agree) return;
+        if (!validateRealKrMobile(phoneDigits).ok || !validateInstallerPhone(instDigits).ok || !finalBrand || !agree) return;
         const payload = {
           phone: formatKrPhone(phoneDigits),
+          installerPhone: formatKrAnyPhone(instDigits),
           brand: finalBrand,
           deviceName: getActiveGeneratorName(),
           registeredAt: new Date().toISOString(),
