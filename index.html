@@ -2856,6 +2856,14 @@
         transition: transform 0.08s;
       }
       .unreg-btn:active { transform: scale(0.95); }
+      .unreg-btn.is-disabled {
+        background: rgba(148, 163, 184, 0.22);
+        border-color: rgba(148, 163, 184, 0.35);
+        color: rgba(203, 213, 225, 0.65);
+        box-shadow: none;
+        cursor: not-allowed;
+      }
+      .unreg-btn.is-disabled:active { transform: none; }
 
       .cust-reg-box {
         width: min(94vw, 390px) !important;
@@ -2964,9 +2972,9 @@
   </head>
   <body>
     <!-- 최상단 미등록 안내 배너 (정품 등록 완료 시 자동 숨김) -->
-    <div id="unregBanner" class="unreg-banner is-hidden">
+    <div id="unregBanner" class="unreg-banner">
       <span class="unreg-msg">⚠️ 미등록 제품입니다</span>
-      <button type="button" id="btnOpenCustReg" class="unreg-btn" onclick="openCustomerRegModal()">
+      <button type="button" id="btnOpenCustReg" class="unreg-btn is-disabled" aria-disabled="true" onclick="openCustomerRegModal()">
         정품 등록
       </button>
     </div>
@@ -7201,29 +7209,14 @@
 
       async function onBleConnectedForCustomerReg(devName) {
         const dName = devName || getActiveGeneratorName();
-        if (!dName) {
-          syncUnregBannerUI();
-          return;
-        }
+        syncUnregBannerUI();
+        if (!dName) return;
         const localReg = getSavedCustomerReg();
         if (localReg && (!localReg.synced || localReg.deviceName !== dName)) {
           await syncCustomerRegToServer(true);
         }
-        const alreadyKnown = window.isCustomerRegisteredAny();
-        if (!alreadyKnown) {
-          // 교대 기사(이미 서버 등록된 발전기)에게 배너가 깜빡이지 않도록 0.2~3초 서버 확인 후 표시
-          regStatusCheckingOnConnect = true;
-          syncUnregBannerUI();
-          try {
-            await checkDeviceRegStatusOnce();
-          } finally {
-            regStatusCheckingOnConnect = false;
-            syncUnregBannerUI();
-          }
-        } else {
-          syncUnregBannerUI();
-          checkDeviceRegStatusOnce();
-        }
+        await checkDeviceRegStatusOnce();
+        syncUnregBannerUI();
       }
 
       async function checkDeviceRegStatusOnce() {
@@ -7378,13 +7371,14 @@
         return null;
       }
 
-      window.isBleReadyForCustomerReg = function () {
+      window.hasKnownGeneratorForReg = function () {
         try {
-          return !!(typeof isConnected !== "undefined" && isConnected && getActiveGeneratorName());
+          return !!getActiveGeneratorName();
         } catch (e) {
           return false;
         }
       };
+      window.isBleReadyForCustomerReg = window.hasKnownGeneratorForReg;
 
       window.isCustomerRegisteredAny = function () {
         const reg = getSavedCustomerReg();
@@ -7395,10 +7389,17 @@
 
       function syncUnregBannerUI() {
         const banner = document.getElementById("unregBanner");
+        const btn = document.getElementById("btnOpenCustReg");
         const isReg = window.isCustomerRegisteredAny();
-        const bleReady = window.isBleReadyForCustomerReg();
-        const showBanner = bleReady && !isReg && !regStatusCheckingOnConnect;
-        if (banner) banner.classList.toggle("is-hidden", !showBanner);
+        const hasGen = window.hasKnownGeneratorForReg();
+        // ★ 최초 설치 시 미등록 배너는 표시하되 [정품 등록] 버튼만 비활성,
+        //   1회 이상 BLE 연결해 발전기 이름을 알면 연결/미연결 무관 언제든 등록 가능,
+        //   1회 등록 완료되면 관리자가 [해제]하기 전까지 영구 숨김!
+        if (banner) banner.classList.toggle("is-hidden", isReg);
+        if (btn) {
+          btn.classList.toggle("is-disabled", !hasGen);
+          btn.setAttribute("aria-disabled", hasGen ? "false" : "true");
+        }
         if (typeof window.enforceUiModeByReg === "function") {
           window.enforceUiModeByReg();
         }
@@ -7512,9 +7513,9 @@
 
       function openCustomerRegModal() {
         if (sysLocked) return;
-        if (!window.isBleReadyForCustomerReg()) {
+        if (!window.hasKnownGeneratorForReg()) {
           if (typeof showToast === "function") {
-            showToast("먼저 발전기와 블루투스를 연결한 뒤 정품 등록을 진행해 주세요.");
+            showToast("먼저 발전기와 블루투스를 1회 연결한 뒤 정품 등록을 진행해 주세요.");
           }
           return;
         }
@@ -7549,9 +7550,9 @@
       }
 
       function submitCustomerReg() {
-        if (!window.isBleReadyForCustomerReg()) {
+        if (!window.hasKnownGeneratorForReg()) {
           if (typeof showToast === "function") {
-            showToast("발전기와 블루투스가 연결된 상태에서 정품 등록을 진행해 주세요.");
+            showToast("먼저 발전기와 블루투스를 1회 연결한 뒤 정품 등록을 진행해 주세요.");
           }
           return;
         }
@@ -9463,8 +9464,17 @@
           if (el) el.innerText = isBasic ? "기본모드" : "고급모드";
         }
 
+        function hasKnownGen() {
+          try {
+            return typeof window.hasKnownGeneratorForReg === "function" ? !!window.hasKnownGeneratorForReg() : false;
+          } catch (e) {
+            return false;
+          }
+        }
+
         function syncDraftButtons() {
           var regOk = isRegOk();
+          var knownGen = hasKnownGen();
           if (!regOk && draftMode === "pro") draftMode = "basic";
           var bBasic = document.getElementById("optUiModeBasic");
           var bPro = document.getElementById("optUiModePro");
@@ -9474,13 +9484,13 @@
           if (bBasic) bBasic.classList.toggle("selected", draftMode === "basic");
           if (bPro) {
             bPro.classList.toggle("selected", regOk && draftMode === "pro");
-            bPro.style.opacity = regOk ? "" : "0.82";
+            bPro.style.opacity = regOk ? "" : (knownGen ? "0.82" : "0.68");
           }
           if (cBasic) cBasic.innerText = draftMode === "basic" ? "✓ 선택됨" : "";
           if (cPro) {
             if (!regOk) {
-              cPro.innerText = "🔒 정품등록 필요";
-              cPro.style.color = "#fbbf24";
+              cPro.innerText = knownGen ? "🔒 정품등록 필요" : "🔒 블루투스 연결 필요";
+              cPro.style.color = knownGen ? "#fbbf24" : "#94a3b8";
             } else {
               cPro.innerText = draftMode === "pro" ? "✓ 선택됨" : "";
               cPro.style.color = "";
@@ -9490,25 +9500,25 @@
         }
 
         window.openProGateModal = function () {
-          var bleReady = (typeof window.isBleReadyForCustomerReg === "function") && window.isBleReadyForCustomerReg();
+          var knownGen = hasKnownGen();
           var msg = document.getElementById("proGateMsg");
           var btnReg = document.getElementById("btnProGateReg");
           var btnClose = document.getElementById("btnProGateClose");
           if (msg) {
-            if (bleReady) {
+            if (knownGen) {
               msg.innerHTML =
                 '<strong style="color: #fde047;">고급모드</strong>는 정품 등록 후<br />사용하실 수 있습니다.<br />' +
                 '<span style="font-size: 0.82rem; color: #94a3b8; display: block; margin-top: 6px;">' +
                 '시동 예약 · 자동 꺼짐 · 오일/연료 관리 기능은<br />무료 정품 등록(1년 무상 A/S) 후 바로 열립니다.</span>';
             } else {
               msg.innerHTML =
-                '<strong style="color: #fde047;">고급모드</strong>는 발전기와<br />블루투스 연결 후 정품 등록을 완료하면<br />사용하실 수 있습니다.<br />' +
+                '<strong style="color: #fde047;">고급모드</strong>는 발전기와<br />블루투스를 1회 연결한 뒤 정품 등록을 완료하면<br />사용하실 수 있습니다.<br />' +
                 '<span style="font-size: 0.82rem; color: #94a3b8; display: block; margin-top: 6px;">' +
                 '먼저 발전기와 블루투스를 연결해 주세요.</span>';
             }
           }
-          if (btnReg) btnReg.style.display = bleReady ? "" : "none";
-          if (btnClose) btnClose.innerText = bleReady ? "닫기" : "확인";
+          if (btnReg) btnReg.style.display = knownGen ? "" : "none";
+          if (btnClose) btnClose.innerText = knownGen ? "닫기" : "확인";
           var m = document.getElementById("proGateModal");
           if (m) m.classList.add("show");
         };
