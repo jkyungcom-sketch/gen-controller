@@ -7188,16 +7188,31 @@
         try { localStorage.setItem(STORAGE_KEY_REG_DEVS, JSON.stringify(arr)); } catch (e) {}
       }
 
+      function normGenKey(name) {
+        return String(name || "").trim().toUpperCase();
+      }
+
+      function getSavedCustomerRegForDevice(devName) {
+        const reg = getSavedCustomerReg();
+        if (!reg) return null;
+        const target = normGenKey(devName);
+        const regDev = normGenKey(reg.deviceName);
+        if (!target || !regDev) return null;
+        return regDev === target ? reg : null;
+      }
+
       function applyServerRegState(devName, res) {
         if (!devName || !res || !res.ok) return;
         if (res.force_unreg) {
           // 오프라인 등록 직후 아직 서버에 전송 전인 신규 등록본은 지우지 않고 서버로 먼저 전송
-          const localReg = getSavedCustomerReg();
-          if (localReg && localReg.synced === false && localReg.deviceName === devName) {
+          const localReg = getSavedCustomerRegForDevice(devName);
+          if (localReg && localReg.synced === false) {
             return;
           }
           markDeviceKnownRegistered(devName, false);
-          try { localStorage.removeItem(STORAGE_KEY_CUST_REG); } catch (e) {}
+          if (localReg) {
+            try { localStorage.removeItem(STORAGE_KEY_CUST_REG); } catch (e) {}
+          }
           syncUnregBannerUI();
           return;
         }
@@ -7211,8 +7226,10 @@
         const dName = devName || getActiveGeneratorName();
         syncUnregBannerUI();
         if (!dName) return;
-        const localReg = getSavedCustomerReg();
-        if (localReg && (!localReg.synced || localReg.deviceName !== dName)) {
+        // ★ 발전기별 개별 등록 원칙: 오직 "이 발전기(dName)"에 대해 사용자가 직접 등록했으나 미전송인 경우만 재전송!
+        //   (새 보드 테스트 연결 시 기존 폰 번호로 절대 자동 등록 금지!)
+        const regForThis = getSavedCustomerRegForDevice(dName);
+        if (regForThis && !regForThis.synced) {
           await syncCustomerRegToServer(true);
         }
         await checkDeviceRegStatusOnce();
@@ -7273,11 +7290,11 @@
 
       async function syncCustomerRegToServer(force = false) {
         if (custSyncInFlight) return;
-        const reg = getSavedCustomerReg();
-        if (!reg) return;
         const activeDev = getActiveGeneratorName();
-        if (!activeDev) return; // 미연결 시 빈 행 전송 방지 → 발전기 연결 시 자동 등록
-        if (!force && reg.synced && reg.deviceName === activeDev) return;
+        if (!activeDev) return;
+        const reg = getSavedCustomerRegForDevice(activeDev);
+        if (!reg) return; // ★ 이 발전기에 직접 등록한 기록이 없으면 절대 자동 등록 금지!
+        if (!force && reg.synced) return;
         custSyncInFlight = true;
         try {
           const res = await postCustomerApi("/api/customer/register", {
@@ -7313,7 +7330,7 @@
         const stateTag = isRunningStable ? "run" : "idle";
         const checkinKey = todayKst + "|" + devName + "|" + stateTag;
         const lastKey = localStorage.getItem(STORAGE_KEY_LAST_CHECKIN_KEY) || "";
-        const regLocal = getSavedCustomerReg();
+        const regLocal = getSavedCustomerRegForDevice(devName);
         const needRegCheck = !regLocal && !isDeviceKnownRegistered(devName) && regStatusCheckedDev !== devName;
         const firstTodayForDev = !lastKey.startsWith(todayKst + "|" + devName + "|");
         const upgradedToStableRun = isRunningStable && !lastKey.endsWith("|run");
@@ -7321,7 +7338,7 @@
         lastTeleAttemptMs = now;
         custTeleInFlight = true;
         try {
-          const reg = getSavedCustomerReg();
+          const reg = getSavedCustomerRegForDevice(devName);
           const oilKm = Math.floor(Math.max(0.0, (curOilRunSec * 100.0) / 3600.0));
           const capL = Math.max(100.0, savedTankCapLiters || 200);
           const usedL = Math.max(0.0, (curFuelRunSec * (savedFuelRateLph || 3.0)) / 3600.0);
@@ -7349,9 +7366,8 @@
           if (res && res.ok) {
             regStatusCheckedDev = devName;
             applyServerRegState(devName, res);
-            if (!res.force_unreg && reg && (!reg.synced || reg.deviceName !== devName)) {
+            if (!res.force_unreg && reg && !reg.synced) {
               reg.synced = true;
-              reg.deviceName = devName;
               try { localStorage.setItem(STORAGE_KEY_CUST_REG, JSON.stringify(reg)); } catch (e) {}
             }
             try { localStorage.setItem(STORAGE_KEY_LAST_CHECKIN_KEY, checkinKey); } catch (e) {}
@@ -7381,10 +7397,10 @@
       window.isBleReadyForCustomerReg = window.hasKnownGeneratorForReg;
 
       window.isCustomerRegisteredAny = function () {
-        const reg = getSavedCustomerReg();
-        if (reg) return true;
         const devName = getActiveGeneratorName();
-        return !!(devName && isDeviceKnownRegistered(devName));
+        if (!devName) return false;
+        if (getSavedCustomerRegForDevice(devName)) return true;
+        return isDeviceKnownRegistered(devName);
       };
 
       function syncUnregBannerUI() {
@@ -7523,7 +7539,7 @@
         const instEl = document.getElementById("custInstallerPhone");
         const customEl = document.getElementById("custRegCustomBrand");
         const agreeEl = document.getElementById("custRegAgree");
-        const saved = getSavedCustomerReg();
+        const saved = getSavedCustomerRegForDevice(getActiveGeneratorName());
         if (phoneEl) phoneEl.value = saved ? saved.phone : "";
         if (instEl) instEl.value = (saved && saved.installerPhone) ? saved.installerPhone : "";
         if (customEl) customEl.value = "";
@@ -7575,6 +7591,7 @@
         try {
           localStorage.setItem(STORAGE_KEY_CUST_REG, JSON.stringify(payload));
         } catch (e) {}
+        markDeviceKnownRegistered(payload.deviceName, true);
         closeCustomerRegModal();
         syncUnregBannerUI();
         syncCustomerRegToServer(true);
