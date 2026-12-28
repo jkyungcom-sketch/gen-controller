@@ -7159,6 +7159,7 @@
       const CUSTOMER_API_BASE = "https://gen.138.2.30.11.sslip.io";
       let custSelectedBrand = "";
       let lastTeleAttemptMs = 0;
+      let lastTeleAttemptDev = "";
       let custSyncInFlight = false;
       let custTeleInFlight = false;
       let regStatusCheckedDev = "";
@@ -7234,6 +7235,8 @@
         }
         await checkDeviceRegStatusOnce();
         syncUnregBannerUI();
+        // ★ 공장 시운전 / 최초 연결 시 1초 만에 자동으로 서버에 '미설치' 등록되도록 즉시 1회 체크인!
+        maybeSendCustomerTelemetry(true);
       }
 
       async function checkDeviceRegStatusOnce() {
@@ -7317,12 +7320,13 @@
         }
       }
 
-      async function maybeSendCustomerTelemetry() {
+      async function maybeSendCustomerTelemetry(forceNow = false) {
         if (!isConnected || sysLocked || custTeleInFlight) return;
         const devName = getActiveGeneratorName();
         if (!devName) return;
         const now = Date.now();
-        if (now - lastTeleAttemptMs < 15000) return;
+        // ★ 같은 발전기일 때만 15초 쿨타임 적용 (공장에서 여러 보드 연속 시운전 시 누락 0%!)
+        if (!forceNow && lastTeleAttemptDev === devName && (now - lastTeleAttemptMs < 15000)) return;
         const todayKst = new Date(now + 9 * 3600000).toISOString().slice(0, 10);
         const displayVolt = curAcVolt > 0 ? curAcVolt * 2.0 : 0;
         // ★ 가동 60초 이상 & AC 100V 이상 & 20Hz 이상일 때만 운전 진단 수치(AC 440V·Hz·충전V) 캡처!
@@ -7336,6 +7340,7 @@
         const upgradedToStableRun = isRunningStable && !lastKey.endsWith("|run");
         if (!firstTodayForDev && !upgradedToStableRun && !needRegCheck) return;
         lastTeleAttemptMs = now;
+        lastTeleAttemptDev = devName;
         custTeleInFlight = true;
         try {
           const reg = getSavedCustomerRegForDevice(devName);
