@@ -4459,6 +4459,10 @@
       let hasEspRunField = false;
       let hasEspChargeField = false;
       let curEspCharging = false;
+      let curStep1On = false;
+      let lastStep1ReportMs = 0;
+      let lastStep1ReportDev = "";
+      let pendingStep1Report = false;
       let hzBandCount = 0;
       let isHzRunningApp = false;
 
@@ -6254,6 +6258,8 @@
         hasEspRunField = false;
         hasEspChargeField = false;
         curEspCharging = false;
+        curStep1On = false;
+        pendingStep1Report = false;
         hzBandCount = 0;
         isHzRunningApp = false;
         curEspRemainSec = 0;
@@ -6473,6 +6479,9 @@
             curDcBatt = parseFloat(parts[2]) || 0;
             curEspCharging = parseInt(parts[3], 10) === 1;
             hasEspChargeField = true;
+            const nextStep1On = parseInt(parts[4], 10) === 1;
+            if (nextStep1On && !curStep1On) pendingStep1Report = true;
+            curStep1On = nextStep1On;
             if (curAcFreq >= 20.0 && curAcFreq <= 100.0) {
               hzBandCount = Math.min(2, hzBandCount + 1);
             } else if (hzBandCount > 0) {
@@ -7325,20 +7334,22 @@
         const devName = getActiveGeneratorName();
         if (!devName) return;
         const now = Date.now();
-        // ★ 같은 발전기일 때만 15초 쿨타임 적용 (공장에서 여러 보드 연속 시운전 시 누락 0%!)
-        if (!forceNow && lastTeleAttemptDev === devName && (now - lastTeleAttemptMs < 15000)) return;
+        // ★ 1단(연료/가동)이 방금 붙었으면(OFF→ON) 15초 쿨타임만 체크하고 즉시 최근 가동 보고!
+        const step1EdgeReady = pendingStep1Report && curStep1On && !(lastStep1ReportDev === devName && (now - lastStep1ReportMs < 15000));
+        // ★ 같은 발전기일 때만 15초 쿨타임 적용 (공장에서 여러 보드 연속 시운전·1단 가동 누락 0%!)
+        if (!forceNow && !step1EdgeReady && lastTeleAttemptDev === devName && (now - lastTeleAttemptMs < 15000)) return;
         const todayKst = new Date(now + 9 * 3600000).toISOString().slice(0, 10);
         const displayVolt = curAcVolt > 0 ? curAcVolt * 2.0 : 0;
         // ★ 가동 60초 이상 & AC 100V 이상 & 20Hz 이상일 때만 운전 진단 수치(AC 440V·Hz·충전V) 캡처!
         const isRunningStable = (curEspRunSec >= 60) && (displayVolt >= 100.0) && (curAcFreq >= 20.0);
-        const stateTag = isRunningStable ? "run" : "idle";
+        const stateTag = isRunningStable ? "run" : (curStep1On ? "step1" : "idle");
         const checkinKey = todayKst + "|" + devName + "|" + stateTag;
         const lastKey = localStorage.getItem(STORAGE_KEY_LAST_CHECKIN_KEY) || "";
         const regLocal = getSavedCustomerRegForDevice(devName);
         const needRegCheck = !regLocal && !isDeviceKnownRegistered(devName) && regStatusCheckedDev !== devName;
         const firstTodayForDev = !lastKey.startsWith(todayKst + "|" + devName + "|");
         const upgradedToStableRun = isRunningStable && !lastKey.endsWith("|run");
-        if (!firstTodayForDev && !upgradedToStableRun && !needRegCheck) return;
+        if (!forceNow && !step1EdgeReady && !firstTodayForDev && !upgradedToStableRun && !needRegCheck) return;
         lastTeleAttemptMs = now;
         lastTeleAttemptDev = devName;
         custTeleInFlight = true;
@@ -7353,6 +7364,7 @@
             phone: reg ? reg.phone : "",
             installer_phone: reg ? (reg.installerPhone || "") : "",
             brand: reg ? reg.brand : "",
+            step1_on: !!curStep1On,
             is_running_stable: isRunningStable,
             crank_v: curCrankMinVolt > 0 ? Number(curCrankMinVolt.toFixed(1)) : 0,
             dc_v: Number((curDcBatt || 0).toFixed(1)),
@@ -7370,12 +7382,20 @@
           const res = await postCustomerApi("/api/customer/telemetry", body);
           if (res && res.ok) {
             regStatusCheckedDev = devName;
+            if (body.step1_on) {
+              pendingStep1Report = false;
+              lastStep1ReportMs = now;
+              lastStep1ReportDev = devName;
+            }
             applyServerRegState(devName, res);
             if (!res.force_unreg && reg && !reg.synced) {
               reg.synced = true;
               try { localStorage.setItem(STORAGE_KEY_CUST_REG, JSON.stringify(reg)); } catch (e) {}
             }
-            try { localStorage.setItem(STORAGE_KEY_LAST_CHECKIN_KEY, checkinKey); } catch (e) {}
+            const alreadyRunToday = lastKey === (todayKst + "|" + devName + "|run");
+            if (!alreadyRunToday || isRunningStable) {
+              try { localStorage.setItem(STORAGE_KEY_LAST_CHECKIN_KEY, checkinKey); } catch (e) {}
+            }
           }
         } finally {
           custTeleInFlight = false;
@@ -8634,6 +8654,8 @@
         curEspFwVersion = "";
         hasEspChargeField = false;
         curEspCharging = false;
+        curStep1On = false;
+        pendingStep1Report = false;
         hzBandCount = 0;
         isHzRunningApp = false;
         isGeneratorRunning = false;
