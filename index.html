@@ -3682,7 +3682,16 @@
         </div>
 
         <div class="modal-body-center">
-          <!-- 0. 모드 선택 (기본모드 / 고급모드) -->
+          <!-- 1. 사용 설명서 (깃허브 모바일 웹툰형 설명서) -->
+          <div id="setBoxManual" class="settings-menu-row" onclick="openUserManual()">
+            <span class="settings-menu-title">사용 설명서</span>
+            <div class="settings-menu-right">
+              <span id="setManualVal" class="settings-menu-val">v1.04</span>
+              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openUserManual()">보기</button>
+            </div>
+          </div>
+
+          <!-- 2. 모드 선택 (기본모드 / 고급모드) -->
           <div id="setBoxUiMode" class="settings-menu-row" onclick="openUiModeModal()">
             <span class="settings-menu-title">모드 선택</span>
             <div class="settings-menu-right">
@@ -3691,25 +3700,7 @@
             </div>
           </div>
 
-          <!-- 1. 예열시간 -->
-          <div id="setBoxPreheat" class="settings-menu-row" onclick="openSettingItemModal('preheat')">
-            <span class="settings-menu-title">예열 시간</span>
-            <div class="settings-menu-right">
-              <span id="setPreheatVal" class="settings-menu-val">10초</span>
-              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openSettingItemModal('preheat')">설정</button>
-            </div>
-          </div>
-
-          <!-- 2. 시동시간 -->
-          <div id="setBoxStart" class="settings-menu-row" onclick="openSettingItemModal('start')">
-            <span class="settings-menu-title">시동 시간</span>
-            <div class="settings-menu-right">
-              <span id="setStartVal" class="settings-menu-val">1.8초</span>
-              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openSettingItemModal('start')">설정</button>
-            </div>
-          </div>
-
-          <!-- 3. 고장시 엔진 정지 (100V이하 정지: 1분~1시간, 최대 정지안함) -->
+          <!-- 3. 비상 정지 (100V이하 정지: 1분~1시간) -->
           <div id="setBoxNoAc" class="settings-menu-row" onclick="openSettingItemModal('noac')">
             <span class="settings-menu-title">비상 정지</span>
             <div class="settings-menu-right">
@@ -3718,16 +3709,25 @@
             </div>
           </div>
 
-          <!-- 4. 오일 교체 주기 -->
-          <div id="setBoxOilMax" class="settings-menu-row" onclick="openSettingItemModal('oilmax')">
-            <span class="settings-menu-title">오일 교환</span>
+          <!-- 4. 예열 시간 -->
+          <div id="setBoxPreheat" class="settings-menu-row" onclick="openSettingItemModal('preheat')">
+            <span class="settings-menu-title">예열 시간</span>
             <div class="settings-menu-right">
-              <span id="setOilMaxVal" class="settings-menu-val">10만KM</span>
-              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openSettingItemModal('oilmax')">설정</button>
+              <span id="setPreheatVal" class="settings-menu-val">10초</span>
+              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openSettingItemModal('preheat')">설정</button>
             </div>
           </div>
 
-          <!-- 5. 기름탱크 용량 -->
+          <!-- 5. 시동 시간 -->
+          <div id="setBoxStart" class="settings-menu-row" onclick="openSettingItemModal('start')">
+            <span class="settings-menu-title">시동 시간</span>
+            <div class="settings-menu-right">
+              <span id="setStartVal" class="settings-menu-val">1.8초</span>
+              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openSettingItemModal('start')">설정</button>
+            </div>
+          </div>
+
+          <!-- 6. 기름 탱크 용량 -->
           <div id="setBoxTank" class="settings-menu-row" onclick="openSettingItemModal('tank')">
             <span class="settings-menu-title">기름 탱크</span>
             <div class="settings-menu-right">
@@ -3736,7 +3736,16 @@
             </div>
           </div>
 
-          <!-- 6. 시간당 연비 -->
+          <!-- 7. 오일 교환 주기 -->
+          <div id="setBoxOilMax" class="settings-menu-row" onclick="openSettingItemModal('oilmax')">
+            <span class="settings-menu-title">오일 교환</span>
+            <div class="settings-menu-right">
+              <span id="setOilMaxVal" class="settings-menu-val">10만KM</span>
+              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openSettingItemModal('oilmax')">설정</button>
+            </div>
+          </div>
+
+          <!-- 8. 시간당 연비 -->
           <div id="setBoxFuelRate" class="settings-menu-row" onclick="openSettingItemModal('fuelrate')">
             <span class="settings-menu-title">연비 설정</span>
             <div class="settings-menu-right">
@@ -3745,16 +3754,7 @@
             </div>
           </div>
 
-          <!-- 6-1. 음성 안내 켜기/끄기 -->
-          <div id="setBoxVoice" class="settings-menu-row" onclick="MIMI_VOICE.toggle()">
-            <span class="settings-menu-title">음성 안내</span>
-            <div class="settings-menu-right">
-              <span id="setVoiceVal" class="settings-menu-val">켜짐</span>
-              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); MIMI_VOICE.toggle()">전환</button>
-            </div>
-          </div>
-
-          <!-- 7. 운행 기록 (스마트폰 로컬 저장) -->
+          <!-- 9. 운행 기록 (스마트폰 로컬 저장) -->
           <div id="setBoxRunHistory" class="settings-menu-row" onclick="openRunHistoryModal()">
             <span class="settings-menu-title">운행 기록</span>
             <div class="settings-menu-right">
@@ -3763,16 +3763,25 @@
             </div>
           </div>
 
-          <!-- 7-1. 사용 설명서 (깃허브 모바일 웹툰형 설명서) -->
-          <div id="setBoxManual" class="settings-menu-row" onclick="openUserManual()">
-            <span class="settings-menu-title">사용 설명서</span>
+          <!-- 10. 음성 안내 켜기/끄기 -->
+          <div id="setBoxVoice" class="settings-menu-row" onclick="MIMI_VOICE.toggle()">
+            <span class="settings-menu-title">음성 안내</span>
             <div class="settings-menu-right">
-              <span id="setManualVal" class="settings-menu-val">v1.03</span>
-              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openUserManual()">보기</button>
+              <span id="setVoiceVal" class="settings-menu-val">켜짐</span>
+              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); MIMI_VOICE.toggle()">전환</button>
             </div>
           </div>
 
-          <!-- 8. 장비 변경 (다른 발전기 선택) -->
+          <!-- 11. 협력 업체 (전국 협력업체 안내 팝업) -->
+          <div id="setBoxPartners" class="settings-menu-row" onclick="openBattReplaceModal()">
+            <span class="settings-menu-title">협력 업체</span>
+            <div class="settings-menu-right">
+              <span id="setPartnersVal" class="settings-menu-val">전국 안내</span>
+              <button type="button" class="btn-row-setting" onclick="event.stopPropagation(); openBattReplaceModal()">보기</button>
+            </div>
+          </div>
+
+          <!-- 12. 장비 변경 (다른 발전기 선택) -->
           <div id="setBoxChangeGen" class="settings-menu-row" onclick="openChangeGenModal()">
             <span class="settings-menu-title">장비 변경</span>
             <div class="settings-menu-right">
