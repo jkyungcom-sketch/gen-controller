@@ -382,19 +382,15 @@
       box.style.cssText = "width:100%;max-width:360px;background:#162033;border:1px solid #3b82f6;border-radius:18px;padding:18px;color:#f8fafc;font-family:inherit;box-shadow:0 12px 32px rgba(0,0,0,0.5);";
 
       var title = document.createElement("div");
-      title.style.cssText = "font-size:17px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;";
-      title.innerHTML = '<span>📡 연결할 발전기 선택</span><span id="__bleScanStat" style="font-size:12px;color:#38bdf8;font-weight:700;">스캔 중...</span>';
-
-      var sub = document.createElement("div");
-      sub.style.cssText = "font-size:12.5px;color:#94a3b8;margin-bottom:12px;line-height:1.4;";
-      sub.textContent = "아래 목록에서 발전기 이름(GMT-...)을 터치하면 비밀번호 4자리 입력창이 열립니다.";
+      title.style.cssText = "font-size:18px;font-weight:900;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;";
+      title.innerHTML = '<span>발전기 선택</span><span id="__bleScanStat" style="font-size:12.5px;color:#38bdf8;font-weight:800;">검색 중...</span>';
 
       var listWrap = document.createElement("div");
-      listWrap.style.cssText = "display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;margin-bottom:14px;padding:4px 0;";
+      listWrap.style.cssText = "display:flex;flex-direction:column;gap:8px;max-height:min(420px,58vh);overflow-y:auto;margin-bottom:14px;padding:2px 0;";
 
       var emptyMsg = document.createElement("div");
-      emptyMsg.style.cssText = "text-align:center;padding:24px 10px;color:#cbd5e1;font-size:13.5px;background:#0b1120;border-radius:12px;border:1px dashed #334155;";
-      emptyMsg.innerHTML = "🔍 주변의 <b>GMT-</b> 발전기를 찾고 있습니다...<br><span style='font-size:11.5px;color:#64748b'>(발전기 전원이 켜져 있는지 확인하세요)</span>";
+      emptyMsg.style.cssText = "text-align:center;padding:22px 10px;color:#94a3b8;font-size:13.5px;font-weight:700;background:#0b1120;border-radius:12px;border:1px dashed #334155;";
+      emptyMsg.textContent = "🔍 발전기를 찾는 중...";
       listWrap.appendChild(emptyMsg);
 
       var btnRow = document.createElement("div");
@@ -414,7 +410,6 @@
       btnRow.appendChild(btnCancel);
 
       box.appendChild(title);
-      box.appendChild(sub);
       box.appendChild(listWrap);
       box.appendChild(btnRow);
       overlay.appendChild(box);
@@ -423,16 +418,28 @@
       var foundMap = {};
       var scanHandle = null;
       var scanTimer = null;
+      var scanning = false;
       var closed = false;
       var currentSavedId = getSavedId();
+
+      function updateScanStat() {
+        var statEl = document.getElementById("__bleScanStat");
+        if (!statEl) return;
+        var cnt = Object.keys(foundMap).length;
+        if (scanning) {
+          statEl.textContent = cnt > 0 ? ("검색 중 · " + cnt + "대") : "검색 중...";
+        } else {
+          statEl.textContent = cnt > 0 ? (cnt + "대") : "완료";
+        }
+      }
 
       function stopScanningAsync() {
         if (scanTimer) {
           clearTimeout(scanTimer);
           scanTimer = null;
         }
-        var statEl = document.getElementById("__bleScanStat");
-        if (statEl) statEl.textContent = "탐색 완료";
+        scanning = false;
+        updateScanStat();
         var h = scanHandle;
         scanHandle = null;
         return Promise.resolve()
@@ -454,7 +461,7 @@
         var m = Math.max(1, Math.min(30, Math.round(30 - ((-40 - n) / 55) * 29)));
         var color = (m >= 20) ? "#34d399" : (m >= 16 ? "#fbbf24" : "#f87171");
         var bg = (m >= 20) ? "rgba(16,185,129,0.18)" : (m >= 16 ? "rgba(251,191,36,0.18)" : "rgba(239,68,68,0.22)");
-        return { text: m + "m", color: color, bg: bg };
+        return { text: m + "M", color: color, bg: bg };
       }
 
       function applySignalBadge(el, rssi) {
@@ -488,33 +495,18 @@
         var itemBtn = document.createElement("button");
         itemBtn.type = "button";
         var isCurrent = (currentSavedId && currentSavedId === id);
-        itemBtn.style.cssText = "width:100%;padding:14px;border-radius:12px;border:1px solid " + (isCurrent ? "#10b981" : "#3b82f6") + ";background:" + (isCurrent ? "rgba(16,185,129,0.15)" : "#0b1120") + ";color:#f8fafc;display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left;";
+        itemBtn.style.cssText = "width:100%;padding:13px 15px;border-radius:12px;border:1.5px solid " + (isCurrent ? "#10b981" : "#3b82f6") + ";background:" + (isCurrent ? "rgba(16,185,129,0.16)" : "#0b1120") + ";color:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;text-align:left;";
 
-        var leftDiv = document.createElement("div");
-        var nameRow = document.createElement("div");
-        nameRow.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;";
         var nameEl = document.createElement("span");
-        nameEl.style.cssText = "font-size:15.5px;font-weight:800;color:#fff;";
+        nameEl.style.cssText = "font-size:17px;font-weight:900;color:#fff;letter-spacing:0.3px;white-space:nowrap;";
         nameEl.textContent = "⚡ " + cleanNm;
+
         var sigEl = document.createElement("span");
-        sigEl.style.cssText = "display:none;padding:2px 7px;border-radius:6px;font-size:12px;font-weight:800;line-height:1.2;";
+        sigEl.style.cssText = "display:none;padding:4px 10px;border-radius:8px;font-size:13.5px;font-weight:900;line-height:1.15;white-space:nowrap;";
         applySignalBadge(sigEl, rssi);
-        nameRow.appendChild(nameEl);
-        nameRow.appendChild(sigEl);
 
-        var metaEl = document.createElement("div");
-        metaEl.style.cssText = "font-size:11.5px;color:#94a3b8;margin-top:3px;";
-        metaEl.textContent = sourceLabel + " · " + id + (isCurrent ? " (최근 연결)" : "");
-
-        leftDiv.appendChild(nameRow);
-        leftDiv.appendChild(metaEl);
-
-        var rightBadge = document.createElement("span");
-        rightBadge.style.cssText = "padding:6px 12px;border-radius:8px;background:#2563eb;color:#fff;font-size:13px;font-weight:800;white-space:nowrap;";
-        rightBadge.textContent = "선택";
-
-        itemBtn.appendChild(leftDiv);
-        itemBtn.appendChild(rightBadge);
+        itemBtn.appendChild(nameEl);
+        itemBtn.appendChild(sigEl);
 
         itemBtn.addEventListener("click", function () {
           if (closed) return;
@@ -535,11 +527,12 @@
 
         foundMap[id] = { id: id, name: cleanNm, btnNameEl: nameEl, sigEl: sigEl };
         listWrap.appendChild(itemBtn);
+        updateScanStat();
       }
 
       function startDiscovery() {
-        var statEl = document.getElementById("__bleScanStat");
-        if (statEl) statEl.textContent = "주변 스캔 중...";
+        scanning = true;
+        updateScanStat();
 
         // 1) 폰 블루투스에 등록/연결된 GMT- 기기 조회
         var pConn = (typeof BLE.getConnectedDevices === "function")
@@ -567,8 +560,8 @@
         if (typeof BLE.requestLEScan === "function") {
           stopScanningAsync().then(function () {
             if (closed) return;
-            var sEl = document.getElementById("__bleScanStat");
-            if (sEl) sEl.textContent = "주변 스캔 중...";
+            scanning = true;
+            updateScanStat();
             return BLE.addListener("onScanResult", function (res) {
               if (closed || !res) return;
               var d = res.device || res;
