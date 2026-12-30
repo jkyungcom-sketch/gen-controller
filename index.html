@@ -4472,6 +4472,7 @@
       let lastStep1ReportMs = 0;
       let lastStep1ReportDev = "";
       let pendingStep1Report = false;
+      let runAcMinV = 0, runAcMaxV = 0, runHzMin = 0, runHzMax = 0, runDcMinV = 0, runDcMaxV = 0;
       let hzBandCount = 0;
       let isHzRunningApp = false;
 
@@ -6269,6 +6270,7 @@
         curEspCharging = false;
         curStep1On = false;
         pendingStep1Report = false;
+        runAcMinV = 0; runAcMaxV = 0; runHzMin = 0; runHzMax = 0; runDcMinV = 0; runDcMaxV = 0;
         hzBandCount = 0;
         isHzRunningApp = false;
         curEspRemainSec = 0;
@@ -6505,6 +6507,19 @@
               hasEspRunField = true;
               const espRunSec = parseInt(parts[7], 10) || 0;
               applyEspRunElapsedSec(espRunSec);
+              const dvFluc = curAcVolt > 0 ? curAcVolt * 2.0 : 0;
+              if (espRunSec < 10) {
+                runAcMinV = 0; runAcMaxV = 0; runHzMin = 0; runHzMax = 0; runDcMinV = 0; runDcMaxV = 0;
+              } else if (espRunSec >= 60 && dvFluc >= 100.0 && curAcFreq >= 20.0) {
+                if (!runAcMinV || dvFluc < runAcMinV) runAcMinV = dvFluc;
+                if (dvFluc > runAcMaxV) runAcMaxV = dvFluc;
+                if (!runHzMin || curAcFreq < runHzMin) runHzMin = curAcFreq;
+                if (curAcFreq > runHzMax) runHzMax = curAcFreq;
+                if (curDcBatt >= 4.0) {
+                  if (!runDcMinV || curDcBatt < runDcMinV) runDcMinV = curDcBatt;
+                  if (curDcBatt > runDcMaxV) runDcMaxV = curDcBatt;
+                }
+              }
             }
             if (parts.length >= 10) {
               const espFuelSec = parseInt(parts[8], 10);
@@ -7379,14 +7394,30 @@
             dc_v: Number((curDcBatt || 0).toFixed(1)),
             oil_km: oilKm,
             fuel_l: fuelL,
+            preheat_sec: Number((savedPreheatSec || 0).toFixed(1)),
+            start_sec: Number((savedStartSec || 0).toFixed(1)),
+            noac_sec: Math.round(savedNoAcSec || 0),
+            tank_l: Math.round(capL),
+            fuel_rate: Number((savedFuelRateLph || 3.0).toFixed(1)),
+            oil_max_km: Math.round((savedOilMaxManKm || 10) * 10000),
+            ui_mode: document.body.classList.contains("mode-basic") ? "basic" : "pro",
             app_ver: typeof APP_VERSION !== "undefined" ? APP_VERSION : "v4",
             fw_ver: typeof curEspFwVersion !== "undefined" ? (curEspFwVersion || "") : "",
           };
+          if (!isRunningStable && !curStep1On && curDcBatt >= 4.0) {
+            body.idle_dc_v = Number(curDcBatt.toFixed(1));
+          }
           if (isRunningStable) {
             body.run_ac_v = Number(displayVolt.toFixed(1));
             body.run_ac_hz = Number((curAcFreq || 0).toFixed(1));
             body.run_dc_v = Number((curDcBatt || 0).toFixed(1));
             body.run_charging = !!curEspCharging;
+            if (runAcMinV >= 100.0) body.run_ac_min = Number(runAcMinV.toFixed(1));
+            if (runAcMaxV >= 100.0) body.run_ac_max = Number(runAcMaxV.toFixed(1));
+            if (runHzMin >= 20.0) body.run_hz_min = Number(runHzMin.toFixed(1));
+            if (runHzMax >= 20.0) body.run_hz_max = Number(runHzMax.toFixed(1));
+            if (runDcMinV >= 4.0) body.run_dc_min = Number(runDcMinV.toFixed(1));
+            if (runDcMaxV >= 4.0) body.run_dc_max = Number(runDcMaxV.toFixed(1));
           }
           const res = await postCustomerApi("/api/customer/telemetry", body);
           if (res && res.ok) {
@@ -8665,6 +8696,7 @@
         curEspCharging = false;
         curStep1On = false;
         pendingStep1Report = false;
+        runAcMinV = 0; runAcMaxV = 0; runHzMin = 0; runHzMax = 0; runDcMinV = 0; runDcMaxV = 0;
         hzBandCount = 0;
         isHzRunningApp = false;
         isGeneratorRunning = false;
