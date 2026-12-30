@@ -8795,11 +8795,10 @@
       }
 
       function battCondColor(v) {
-        // 연료/오일과 같은 신호등 규칙 (5V~14V 기준, 정중앙 9.5V): 8.5V 미만 빨강 / 8.5~10.0V 노랑 / 10.0V 이상 초록
+        // [12/30] 디젤 크랭킹 실측 기준 통일: 6.0V 미만 빨강(교체) / 6.0~7.5V 노랑(주의) / 7.5V 이상 초록(정상)
         if (!v || v < 4.0) return "#34d399";
-        const pct = calcCrankDropPercent(v);
-        if (pct < 39.0) return "#f87171";
-        if (pct < 56.0) return "#fbbf24";
+        if (v < 6.0) return "#f87171";
+        if (v < 7.5) return "#fbbf24";
         return "#34d399";
       }
 
