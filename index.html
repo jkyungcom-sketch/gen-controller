@@ -3457,7 +3457,7 @@
               <a class="partner-tel" href="tel:01038302907">📞 010-3830-2907</a>
             </div>
             <div class="partner-desc">
-              발전기 판매·제작·수리, 오일교환, 배터리 교체, 캐리어·스모킹·한결·대삼
+              트레일러 발전기 제작·판매·수리, 캐리어·써모킹 전문, 오일교환, 충전기 수리
             </div>
           </div>
           <div class="partner-row is-empty">
@@ -7050,7 +7050,7 @@
             name: "동양기전",
             loc: "경남 김해",
             tel: "010-3830-2907",
-            desc: "발전기 판매·제작·수리, 오일교환, 배터리 교체, 캐리어·스모킹·한결·대삼",
+            desc: "트레일러 발전기 제작·판매·수리, 캐리어·써모킹 전문, 오일교환, 충전기 수리",
           },
           { no: 2 },
           { no: 3 },
@@ -7364,6 +7364,15 @@
             app_ver: typeof APP_VERSION !== "undefined" ? APP_VERSION : "v4",
             fw_ver: typeof curEspFwVersion !== "undefined" ? (curEspFwVersion || "") : "",
           });
+          if (res && res.blocked_return) {
+            markDeviceKnownRegistered(activeDev, false);
+            try { localStorage.removeItem(STORAGE_KEY_CUST_REG); } catch (e) {}
+            syncUnregBannerUI();
+            const bMsg = res.msg || "⛔ 교체 처리된 반품 대상 모듈입니다. 정품 등록이 불가하오니 본사로 반납해 주세요.";
+            if (typeof showToast === "function") showToast(bMsg);
+            try { alert(bMsg); } catch (e) {}
+            return;
+          }
           if (res && res.ok && res.event !== "deferred_no_device") {
             reg.synced = true;
             reg.deviceName = activeDev;
